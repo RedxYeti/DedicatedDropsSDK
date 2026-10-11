@@ -8,7 +8,7 @@ from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from .maps import Map
 from .enemies import Enemy, oidALSlider
-from .randomizer import DedicatedDropsSeed, oidRandomizer
+from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -65,6 +65,18 @@ def LoadGameCheck(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFuncti
     if not oidOasis.value and args.openurl == 'Scrap_Oasis_P?listen':
         func('Arid_Arena_Coliseum_P?listen')
         return Block
+
+
+@hook("WillowGame.MissionTracker:GlobalCompleteMission", Type.POST)
+def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        mission = args.InMission
+        if mission._path_name() in get_randomizer_dict().keys():
+            pc = get_pc()
+            index = pc.GetMissionIndexForMission(mission)
+            pt = pc.GetCurrentPlaythrough()
+            pc.MissionPlaythroughData[pt].MissionList.pop(index)
+            pc.SetMissionStatus(index, 0)
 
   
 reload_bind_hit = False

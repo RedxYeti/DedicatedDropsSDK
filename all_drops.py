@@ -95,7 +95,9 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_BaronFlynt':
 
-            ['DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire_Boomstick',
+            ['gd_itempools_custom.CustomWeapons.Weapons_BaronFlynt',
+                
+            'DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire_Boomstick',
         
             'DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire'],
 
@@ -164,7 +166,9 @@ all_drops:dict[str, list[str]] = {
 
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Reaver':
 
-            ['DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator_ReaversEdge',
+            ['gd_itempools_custom.CustomWeapons.Weapons_Reaver',
+            
+            'DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator_ReaversEdge',
         
             'DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator'],
     
@@ -187,7 +191,9 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_OneEyeJack':
         
-            ['DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler'],
+            ['gd_itempools_custom.CustomWeapons.Weapons_OneEyedJack',
+             
+            'DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler'],
     
     
     'gd_Balance_Enemies_Creatures.Spiderants.Pawn_Balance_Spiderant_Helob':
