@@ -1,14 +1,15 @@
 from typing import Any 
 import os
 
-from mods_base import hook, build_mod, keybind, get_pc,BoolOption, ButtonOption,MODS_DIR, NestedOption
-from unrealsdk import find_object
+from mods_base import hook, build_mod, keybind, get_pc,BoolOption, ButtonOption,MODS_DIR, NestedOption, ENGINE
+from unrealsdk import find_object, find_class
 from unrealsdk.hooks import Type, Block, add_hook
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from .maps import Map
 from .enemies import Enemy, oidALSlider
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando
+from .missions import get_num_drops
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -65,18 +66,46 @@ def LoadGameCheck(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFuncti
     if not oidOasis.value and args.openurl == 'Scrap_Oasis_P?listen':
         func('Arid_Arena_Coliseum_P?listen')
         return Block
+    
+item_pool_default = find_class('ItemPool').ClassDefaultObject
+def spawn_mission_reward(inv_bal:UObject, game_stage:int, pc:UObject, awesome_level:int) -> UObject:
+    _, new_items = item_pool_default.SpawnBalancedInventoryFromInventoryBalanceDefinition(
+                    inv_bal, 1, game_stage, int(awesome_level), pc, []
+                    )
+    return new_items[0]
 
-
-@hook("WillowGame.MissionTracker:GlobalCompleteMission", Type.POST)
+@hook("WillowGame.MissionTracker:GrantMissionRewards", Type.POST)
 def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
     if get_randomizer_value() and get_loot_rando():
         mission = args.InMission
-        if mission._path_name() in get_randomizer_dict().keys():
-            pc = get_pc()
-            index = pc.GetMissionIndexForMission(mission)
-            pt = pc.GetCurrentPlaythrough()
-            pc.MissionPlaythroughData[pt].MissionList.pop(index)
-            pc.SetMissionStatus(index, 0)
+        mission_path = mission._path_name()
+        randomizer_dict = get_randomizer_dict()
+        if mission._path_name() in randomizer_dict.keys():
+            for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
+                pc = PRIInfo.Owner
+                if not PRIInfo.Owner.Pawn:
+                    continue
+                pawn = pc.GetInventoryPawn()
+
+                num_drops = get_num_drops(mission_path) - 1
+                if num_drops > 0:
+                    game_stage = mission.GetGameStage()
+                    awesome_level = mission.GetAwesomeLevel()
+                    print(randomizer_dict[mission_path])
+                    if randomizer_dict[mission_path].hint_suffix == "Class Mod":
+                        item_reward = mission.GetItemRewardForPlayer(pc)
+                    else:
+                        item_reward = mission.ItemRewards[0]
+
+                    for i in range(num_drops):
+                        inv = spawn_mission_reward(item_reward, game_stage, pc, awesome_level)
+                        inv.GiveTo(pawn, False)
+                        pc.CloneMissionReward(inv)                
+                            
+                index = pc.GetMissionIndexForMission(mission)
+                pt = pc.GetCurrentPlaythrough()
+                pc.MissionPlaythroughData[pt].MissionList.pop(index)
+                pc.SetMissionStatus(index, 0)
 
   
 reload_bind_hit = False
@@ -137,7 +166,7 @@ def reload_map():
                 
     pc.sg_save_game()
     current_map = pc.WorldInfo.GetMapName()
-    pc.ConsoleCommand(f"openl {current_map}")
+    pc.openlArg(current_map)
 
 
 def xp_gain_toggled(option, new_value):

@@ -104,7 +104,9 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.CrimsonLance.Pawn_Balance_MasterMcCloud':
 
-            ['DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon'],
+            ['gd_itempools_custom.CustomWeapons.Weapons_MasterMcCloud',
+            
+            'DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon'],
     
     
     'gd_VaultBoss_Main.population.Pawn_Balance_VaultBoss_Main':
@@ -157,7 +159,9 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_KingWeeWee':
         
-            ['DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy',
+            ['gd_itempools.CustomPools.KingWeeWee_Shield',
+            
+            'DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy',
         
             'DedicatedDropsWeapons.Pools.SMG.Pool_Bitch',
         
@@ -175,7 +179,7 @@ all_drops:dict[str, list[str]] = {
 
     'gd_Balance_Enemies_Creatures.Scythids.Pawn_Balance_Scythid_Slither':
 
-            ['DedicatedDropsPools.CustomPools.Slither_TheDove',
+            ['DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet_TheDove',
         
             'DedicatedDropsWeapons.Pools.Repeaters.Pool_TheDove',
 
@@ -184,7 +188,9 @@ all_drops:dict[str, list[str]] = {
 
     'gd_Balance_Enemies_Creatures.Rakk.Pawn_Balance_Rakk_Rakkinishu':
         
-            ['DedicatedDropsPools.CustomPools.Rakkinishu_TheSentinel',
+            ['DedicatedDropsRando.Shields.ItemPool.Pool_CrackedSash',
+            
+            'DedicatedDropsPools.CustomPools.Rakkinishu_TheSentinel',
         
             'DedicatedDropsWeapons.Pools.LMG.Pool_Draco'],
 
@@ -310,7 +316,9 @@ all_drops:dict[str, list[str]] = {
 
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Knoxx':
 
-            ['DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol',
+            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Knox',
+            
+            'DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol',
     
             'DedicatedDropsWeapons.Pools.Repeaters.Pool_Nemesis',
         
@@ -333,21 +341,27 @@ all_drops:dict[str, list[str]] = {
     
     'dlc3_gd_balance_enemies.Prisoners.Named.Pawn_Balance_Chaz':
 
-            ['DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior',
+            ['gd_itempools_custom.CustomWeapons.Weapons_BoneHead',
+            
+            'DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior',
         
             'DedicatedDropsWeapons.Pools.SMG.Pool_Savior'],
     
     
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Kyros':
             
-            ['DedicatedDropsWeapons.Pools.BoltSniper.Pool_Cyclops_KyrosPower',
+            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Kyros',
+                
+            'DedicatedDropsWeapons.Pools.BoltSniper.Pool_Cyclops_KyrosPower',
         
             'DedicatedDropsWeapons.Pools.BoltSniper.Pool_Cyclops'],
     
     
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Typhon':
 
-            ['DedicatedDropsWeapons.Pools.MP.Pool_Vengeance',
+            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Typhon',
+                
+            'DedicatedDropsWeapons.Pools.MP.Pool_Vengeance',
         
             'DedicatedDropsWeapons.Pools.SMG.Pool_Tsunami'],
     

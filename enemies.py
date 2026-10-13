@@ -5,6 +5,7 @@ from random import randint, Random
 import time
 
 from .randomizer import get_new_drop, get_randomizer_value, get_loot_rando, get_randomizer_dict
+from .items import format_hint
 
 oidALSlider = SliderOption(
     "Loot Scale Mult",
@@ -12,7 +13,6 @@ oidALSlider = SliderOption(
     0.1,
     10,
     0.1,
-    False,
     description="Item part quality scales with your player level. If you don't like the quality of your drops at your current level, lower this for worse parts or increase it for better parts.\nThe option slider only shows values that end in 0.5 increments so youll have to count. :)"
 )
 
@@ -103,22 +103,23 @@ class Enemy:
         if get_randomizer_value() and get_loot_rando():
             randomizer_dict = get_randomizer_dict()
             if randomizer_dict[self.balance_state] == "dud":
-                pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.ItemPools.DudPool')
+                pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
                 pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
             else:
                 if roll_for_drop(self.drop_chance):
-                    pool_def = find_object("ItemPoolDefinition", randomizer_dict[self.balance_state])
+                    pool_def = find_object("ItemPoolDefinition", randomizer_dict[self.balance_state].item_path)
                 else:
-                    vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.ItemPools.HintPool')
-                    inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.BalanceDefs.HintBalanceDef')
-                    item_def = find_object("ItemDefinition", 'DedicatedDropsRando.ItemDefs.hint_def')
+                    vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
+                    inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
+                    item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
                     new_pool = construct_object(vanilla_pool_def.Class, self.pawn, template_obj=vanilla_pool_def)
                     new_inv_bal = construct_object(inv_bal.Class, self.pawn, template_obj=inv_bal)
                     new_item_def = construct_object(item_def.Class, self.pawn, template_obj=item_def)
                     new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
                     new_inv_bal.InventoryDefinition = new_item_def
                     new_item_def.ItemName = self.pawn_name
-                    new_item_def.CustomPresentations[0].Description = randomizer_dict[self.balance_state]
+                    new_item = randomizer_dict[self.balance_state]
+                    new_item_def.CustomPresentations[0].Description = format_hint(new_item.hint_prefix, new_item.hint_suffix)
                     new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
 
                     pool_def = new_pool
@@ -366,6 +367,11 @@ class MasterMcCloud(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Cannon")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_MasterMcCloud')
+
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon')
         return super().on_enemy_death()
@@ -423,10 +429,18 @@ class Scar(Enemy):
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "T.K's Wave")
-        if roll_for_drop(VERY_LOW):
-            self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Bulldog_TKsWave')
+        if get_randomizer_value():
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append("DedicatedDropsWeapons.Pools.CShotgun.Pool_TKsWave")
+                
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Bulldog_TKsWave')
+
         else:
-            self.items_to_drop.append("DedicatedDropsWeapons.Pools.CShotgun.Pool_TKsWave")
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Bulldog_TKsWave')
+            else:
+                self.items_to_drop.append("DedicatedDropsWeapons.Pools.CShotgun.Pool_TKsWave")
 
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Bulldog')
@@ -514,8 +528,11 @@ class KingWeeWee(Enemy):
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, 'The Spy')
         if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Wee Wee's Super Booster")
             if roll_for_drop(MEDIUM):
                 self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('gd_itempools.CustomPools.KingWeeWee_Shield')
         else:
             self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
 
@@ -552,36 +569,39 @@ class Slither(Enemy):
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "The Dove")
-        if roll_for_drop(VERY_LOW):
-            self.items_to_drop.append('DedicatedDropsPools.CustomPools.Slither_TheDove')
+        if get_randomizer_value():
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet_TheDove')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_TheDove')
+
         else:
-            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_TheDove')
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet_TheDove')
+            else:
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_TheDove')
 
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet')
         return super().on_enemy_death()
 
 
-set_rakkinishu:bool = False
 class Rakkinishu(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.Rakk.Pawn_Balance_Rakk_Rakkinishu'
     pawn_name = 'Rakkinishu'
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
-        global set_rakkinishu
-        if not set_rakkinishu:
-            ai_def = find_object("AIPawnBalanceDefinition", self.balance_state)
-            for item in ai_def.DefaultItemPoolList:
-                if item.ItemPool._path_name() == 'gd_itempools.BOSSPools.Pool_Rakkinishu_Shield':
-                    item.ItemPool.BalancedItems[0].Probability.BaseValueConstant = 1 
-                    item.ItemPool.BalancedItems[0].Probability.InitializationDefinition = None
-                    item.ItemPool.ObjectFlags |= 0x4000
-                    break
-            set_rakkinishu = True
         remove_item(self.pawn.InvManager, "Cracked Sash")
         remove_item(self.pawn.InvManager, "The Sentinel")
-        self.items_to_drop.append('DedicatedDropsPools.CustomPools.Rakkinishu_TheSentinel')
+        if get_randomizer_value():
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsPools.CustomPools.Rakkinishu_TheSentinel')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Shields.ItemPool.Pool_CrackedSash')
+        else:
+            self.items_to_drop.append('DedicatedDropsRando.Shields.ItemPool.Pool_CrackedSash')
+            self.items_to_drop.append('DedicatedDropsPools.CustomPools.Rakkinishu_TheSentinel')
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Draco')
         return super().on_enemy_death()
@@ -643,7 +663,11 @@ class Bleeder(Enemy):
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "Nailer")
-        self.items_to_drop.append('DedicatedDropsPools.CustomPools.Bleeder_Nailer')
+        if get_randomizer_value():
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsPools.CustomPools.Bleeder_Nailer')
+        else:
+            self.items_to_drop.append('DedicatedDropsPools.CustomPools.Bleeder_Nailer')
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.BoltSniper.Pool_Surkov')
         return super().on_enemy_death()
@@ -667,7 +691,11 @@ class QueenTarantella(Enemy):
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "Patton")
-        self.items_to_drop.append('DedicatedDropsPools.CustomPools.Queen_Patton')
+        if get_randomizer_value():
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsPools.CustomPools.Queen_Patton')
+        else:
+            self.items_to_drop.append('DedicatedDropsPools.CustomPools.Queen_Patton')
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Chimera')
         return super().on_enemy_death()    
@@ -800,10 +828,18 @@ class Vulcana(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
-        if roll_for_drop(VERY_LOW):
-            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector_ChiquitoAmigo')
+        if get_randomizer_value():
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector_ChiquitoAmigo')
+
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_ChiquitoAmigo')
+
         else:
-            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_ChiquitoAmigo')
+            if roll_for_drop(VERY_LOW):
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector_ChiquitoAmigo')
+            else:
+                self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_ChiquitoAmigo')
 
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector')
@@ -827,8 +863,14 @@ class Knoxx(Enemy):
     drop_chance = MEDIUM
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Knoxx's Gold")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Knox')
+
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol')
+
         if roll_for_drop(VERY_LOW):
             hybrid_chance = randint(1,100)
             if hybrid_chance >= 25:
@@ -844,7 +886,11 @@ class Hera(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
-        self.items_to_drop.append('DedicatedDropsPools.CustomPools.Hera_AthenasWisdom')
+        if get_randomizer_value():
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsPools.CustomPools.Hera_AthenasWisdom')
+        else:
+            self.items_to_drop.append('DedicatedDropsPools.CustomPools.Hera_AthenasWisdom')
         if roll_for_drop(COMMON):
             self.items_to_drop.append('DedicatedDropsGear.Coms.Pools.NonLoyalty.Pool_Spectre')
         return super().on_enemy_death()
@@ -869,6 +915,11 @@ class Chaz(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'Bone Shredder')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_BoneHead')
+                
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, 'Bone Shredder')
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior')
@@ -884,6 +935,11 @@ class Kyros(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Kyros' Power")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Kyros')
+
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, "Kyros' Power")
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.BoltSniper.Pool_Cyclops_KyrosPower')
@@ -898,6 +954,11 @@ class Typhon(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'Typhoon')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Typhon')
+
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.MP.Pool_Vengeance')
         if roll_for_drop(VERY_LOW):
@@ -932,9 +993,14 @@ class Skyscraper(Enemy):
 class Ajax(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Ajax'
     pawn_name = 'Ajax'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn, "Ajax's Spear")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Ajax')
+
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn, "Ajax's Spear")
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Ogre_AjaxSpear')
@@ -971,7 +1037,7 @@ class Helicon(Enemy):
 
 class SteeleTrap(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.SteeleTrap.Pawn_Balance_SteeleTrap'
-    pawn_name = 'Steele-Trap'
+    pawn_name = 'Steele-Trap (Scorched Snake)'
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
@@ -980,7 +1046,7 @@ class SteeleTrap(Enemy):
         return super().on_enemy_death()    
 class SteeleTrap2(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.SteeleTrap.Pawn_Balance_SteeleTrap2'
-    pawn_name = 'Steele-Trap'
+    pawn_name = 'Steele-Trap (Wayward Pass)'
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
@@ -1004,7 +1070,7 @@ class NedTrap(Enemy):
 
 class KnoxxTrap(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.KnoxxTrap.Pawn_Balance_KnoxxTrap'
-    pawn_name = 'Knoxx-Trap'
+    pawn_name = 'Knoxx-Trap (Sanders Gorge)'
     drop_chance = MEDIUM
 
     def on_enemy_death(self):
@@ -1013,7 +1079,7 @@ class KnoxxTrap(Enemy):
         return super().on_enemy_death()   
 class KnoxxTrap2(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.KnoxxTrap.Pawn_Balance_KnoxxTrap2'
-    pawn_name = 'Knoxx-Trap'
+    pawn_name = 'Knoxx-Trap (Wayward Pass)'
     drop_chance = MEDIUM
 
     def on_enemy_death(self):

@@ -7,6 +7,12 @@ class MissionData:
     num_drops:int
 
 
+def get_num_drops(in_mission:str) -> int:
+    for mission in all_missions:
+        if in_mission == mission.mission_path:
+            return mission.num_drops
+    return 1
+
 all_missions = [
     MissionData("By The Seeds Of Your Pants", "Z0_Missions.Missions.M_GatherSeeds", 1),
     MissionData("T.K.'s Life And Limb", "Z0_Missions.Missions.M_GetMyLegBack", 1),
@@ -32,7 +38,7 @@ all_missions = [
     MissionData("Big Game Hunter", "I1_Missions.Missions.M_Assassinate_SkagZilla", 1),
     MissionData("Fuel Feud", "I1_Missions.Missions.M_FuelSupply", 1),
     MissionData("Death Race Pandora", "I1_Missions.Missions.M_OpeningTheRaceTrack", 1),
-    MissionData("Well There's Your Problem Right There", "I1_Missions.Missions.M_RepairGasPipes", 1),
+    MissionData("Well There's Your Problem Right There", "I1_Missions.Missions.M_RepairGasPipes", 3),
     MissionData("Scavenger: Revolver", "I1_Missions.Missions.M_Scavenger3", 1),
     MissionData("A Bug Problem", "Z1_Missions.Missions.M_ABugProblem", 1),
     MissionData("Altar Ego: Burning Heresy", "Z1_Missions.Missions.M_AltarEgo", 1),
@@ -53,10 +59,6 @@ all_missions = [
     MissionData("Altar Ego: The New Religion", "Z1_Missions.Missions.M_HeathensInvestigate", 1),
     MissionData("Bandit Treasure: Three Corpses, Three Keys", "Z1_Missions.Missions.M_BanditTreasureThree", 1),
     MissionData("Bandit Treasure: X Marks The Spot", "Z1_Missions.Missions.M_BanditTreasureXMarks", 1),
-    MissionData("Middle Of Nowhere No More: Small Favor", "Z1_Missions.Missions.M_Miscommunication_SmallFavor", 1),
-    MissionData("Middle Of Nowhere No More: Fuses? Really?", "Z1_Missions.Missions.M_Miscommunication_FindParts", 1),
-    MissionData("Middle Of Nowhere No More: Investigate", "Z1_Missions.Missions.M_Miscommunication_Investigate", 1),
-    MissionData("Middle Of Nowhere No More: Scoot On Back", "Z1_Missions.Missions.M_Miscommunication_ReturnToHelena", 1),
     MissionData("Dumpster Diving For Great Justice", "Z1_Missions.Missions.M_NewHavenDefenses", 1),
     MissionData("Smoke Signals: Investigate Old Haven", "Z1_Missions.Missions.M_OldHaven_Investigate", 1),
     MissionData("Smoke Signals: Shut Them Down", "Z1_Missions.Missions.M_OldHaven_Smoked", 1),
