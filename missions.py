@@ -11,7 +11,7 @@ def get_num_drops(in_mission:str) -> int:
     for mission in all_missions:
         if in_mission == mission.mission_path:
             return mission.num_drops
-    return 1
+    return 0
 
 all_missions = [
     MissionData("By The Seeds Of Your Pants", "Z0_Missions.Missions.M_GatherSeeds", 1),
@@ -29,7 +29,6 @@ all_missions = [
     MissionData("Product Recall", "Z0_Missions.Missions.M_OwedMoneyDebt", 1),
     MissionData("What Hit The Fan", "Z0_Missions.Missions.M_RakkDebris", 1),
     MissionData("Two Wrongs Make A Right", "Z0_Missions.Missions.M_RefugeeTwoWrongs", 1),
-    MissionData("Missing Persons", "Z1_Missions.Missions.M_RefugeeMissingPersons", 1),
     MissionData("Schemin' That Sabotage", "Z0_Missions.Missions.M_Saboteur", 1),
     MissionData("Scavenger: Combat Rifle", "Z0_Missions.Missions.M_Scavenger1", 1),
     MissionData("Insult To Injury", "Z0_Missions.Missions.M_TheSkulls", 1),
@@ -40,6 +39,7 @@ all_missions = [
     MissionData("Death Race Pandora", "I1_Missions.Missions.M_OpeningTheRaceTrack", 1),
     MissionData("Well There's Your Problem Right There", "I1_Missions.Missions.M_RepairGasPipes", 3),
     MissionData("Scavenger: Revolver", "I1_Missions.Missions.M_Scavenger3", 1),
+    MissionData("Missing Persons", "Z1_Missions.Missions.M_RefugeeMissingPersons", 1),
     MissionData("A Bug Problem", "Z1_Missions.Missions.M_ABugProblem", 1),
     MissionData("Altar Ego: Burning Heresy", "Z1_Missions.Missions.M_AltarEgo", 1),
     MissionData("Jack's Other Eye", "Z1_Missions.Missions.M_AssassinateJack", 1),

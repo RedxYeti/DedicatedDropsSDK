@@ -1,4 +1,4 @@
-from mods_base import SETTINGS_DIR, BoolOption
+from mods_base import SETTINGS_DIR, BoolOption, HiddenOption
 from unrealsdk import load_package, find_object, make_struct
 from .all_drops import all_drops
 from .missions import all_missions
@@ -34,10 +34,8 @@ version0 = seed_system.SeedFormat(
     version=0, format_string="xxxxx-xxxxx", seed_options=[oidLootRando, oidHintType]
 )
 
-
-
 RANDOMIZER_DICT = {}
-
+HIDDEN_OPTIONS = []
 class DedicatedDropsSeed(seed_system.Seed):
     seeds_file = SETTINGS_DIR / "Dedicated Drops Seeds.txt"
     seed_formats = (version0,)
@@ -88,6 +86,8 @@ class DedicatedDropsSeed(seed_system.Seed):
             print(f"num locations: {len(all_locations)}")
 
 
+            HIDDEN_OPTIONS = []
+            from .missions import get_num_drops
             while len(current_drop_list):
                 picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
                 load_package(picked_item.item_path)
@@ -102,6 +102,23 @@ class DedicatedDropsSeed(seed_system.Seed):
                 if picked_item.item_path == "DedicatedDropsRando.Artifacts.Pool_Shock_Artifact":
                     print(picked_location)
                 RANDOMIZER_DICT[picked_location] = picked_item
+                #if get_num_drops(picked_location):
+                #    option_value = {
+                #        "picked_item_path": picked_item.item_path,
+                #        "picked_item_name": picked_item.item_name,
+                #        "is_unlocked": False
+                #    }
+#
+                #else:
+                #    option_value = {
+                #        "picked_item_path": picked_item.item_path,
+                #        "picked_item_name": picked_item.item_name,
+                #        "is_unlocked": False
+                #    }
+#
+                #new_option = HiddenOption(picked_location, option_value)
+                #HIDDEN_OPTIONS.append(new_option)
+
 
             load_package('DedicatedDropsWeapons')
             load_package('DedicatedDropsGear')
@@ -130,10 +147,10 @@ class DedicatedDropsSeed(seed_system.Seed):
                     current_mission.ItemRewards = rewards
                 else:
                     rewards[0] = dud_object
-                    current_mission.ItemRewards = rewards
+                    current_mission.ItemRewards = rewards           
 
-                    
-
+def get_hidden_options():
+    return HIDDEN_OPTIONS
 
 def get_randomizer_value() -> bool:
     return oidRandomizer.value
@@ -153,4 +170,4 @@ def get_randomizer_dict():
 #todo
 #add mission resets on mod enable
 #make specific package load function
-#skar/Slither/Rakkinishu drops
+#mission dependencies on rando enable

@@ -2,11 +2,11 @@ from typing import Any
 import os
 
 from mods_base import hook, build_mod, keybind, get_pc,BoolOption, ButtonOption,MODS_DIR, NestedOption, ENGINE
-from unrealsdk import find_object, find_class
-from unrealsdk.hooks import Type, Block, add_hook
+from unrealsdk import find_object, find_class, find_all
+from unrealsdk.hooks import Type, Block, add_hook, prevent_hooking_direct_calls
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from .maps import Map
+from .maps import Map, get_mission_status
 from .enemies import Enemy, oidALSlider
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando
 from .missions import get_num_drops
@@ -74,6 +74,33 @@ def spawn_mission_reward(inv_bal:UObject, game_stage:int, pc:UObject, awesome_le
                     )
     return new_items[0]
 
+
+@hook("WillowGame.QuestAcceptGFxMovie:extChoiceConfirmed", Type.PRE)
+def DD_extChoiceConfirmed(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        mission_element = obj.MissionList[obj.SelectedMissionNumber]
+        mission = mission_element.MissionDef
+        if mission_element.Status == 0 and get_mission_status(mission._path_name()) == 4:
+            for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
+                pc = PRIInfo.Owner
+                index = pc.GetMissionIndexForMission(mission)
+                pt = pc.GetCurrentPlaythrough()
+                pc.MissionPlaythroughData[pt].MissionList.pop(index)
+                pc.SetMissionStatus(index, 0)
+
+
+@hook("WillowGame.WillowPlayerController:GetMissionEligibility", Type.PRE)
+def DD_GetMissionEligibility(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        with prevent_hooking_direct_calls():
+            if func(args) == 0:
+                return
+
+            mission_path = args.InMission._path_name()
+            if mission_path in get_randomizer_dict().keys() and get_mission_status(mission_path) == 4:
+                return Block, 0
+
+
 @hook("WillowGame.MissionTracker:GrantMissionRewards", Type.POST)
 def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
     if get_randomizer_value() and get_loot_rando():
@@ -104,8 +131,10 @@ def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: 
                             
                 index = pc.GetMissionIndexForMission(mission)
                 pt = pc.GetCurrentPlaythrough()
-                pc.MissionPlaythroughData[pt].MissionList.pop(index)
+                pc.MissionPlaythroughData[pt].MissionList[index].Objectives = []
                 pc.SetMissionStatus(index, 0)
+
+
 
   
 reload_bind_hit = False
@@ -217,7 +246,7 @@ oidRandomizerNest = NestedOption(
 main_options = [oidDropChances, oidALSlider, oidBlockXPGain, oidOasis, oidRandomizerNest]
 
 
-build_mod(options=main_options,
+dedicated_drops = build_mod(options=main_options,
            on_enable=DedicatedDropsSeed.enable_seed,
            on_disable=DedicatedDropsSeed.disable_seed)
 
