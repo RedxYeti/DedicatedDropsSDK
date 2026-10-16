@@ -2,6 +2,8 @@ from mods_base import get_pc
 from unrealsdk import find_object, make_struct
 from unrealsdk.unreal import UObject, WrappedStruct
 
+from .randomizer import get_randomizer_value, get_loot_rando
+
 def get_mission_status(mission_name:str) -> int:
     pc = get_pc()
     PlayThroughNumber = pc.GetCurrentPlaythrough()
@@ -27,6 +29,18 @@ class Map:
         pass
 
 
+class AridBadlands(Map):
+    name = "Arid_P"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            if get_mission_status("Z0_Missions.Missions.M_OwedMoneyDebt") == 4:
+                cigars = find_object("Object", "Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.WillowSeqEvent_MissionStatusChanged_0")
+                apply_behavior = find_object("Object","Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.SeqAct_Toggle_0")
+                cigars.OutputLinks[3].Links = [make_new_link(apply_behavior)]
+
+            
+
 class SkagGully(Map):
     name = "Arid_SkagGully_P"
 
@@ -34,6 +48,14 @@ class SkagGully(Map):
         nine_toes_replay = find_object("Object", "Arid_SkagGully_NineToes.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_1")
         nine_toes_toggle = find_object("Object", "Arid_SkagGully_NineToes.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Toggle_0")
         nine_toes_replay.OutputLinks[3].Links = [make_new_link(nine_toes_toggle)]
+
+        if get_randomizer_value() and get_loot_rando():
+            print("skag gully")
+            if get_mission_status('Z0_Missions.Missions.M_BanditPresence1'):
+                bandit_echo = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_1")
+                apply_behavior = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.SeqAct_ApplyBehavior_74")
+                bandit_echo.OutputLinks[3].Links = [make_new_link(apply_behavior)]
+
 
 
 class DahlHeadlands(Map):

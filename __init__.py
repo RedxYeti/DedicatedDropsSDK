@@ -84,9 +84,7 @@ def DD_extChoiceConfirmed(obj: UObject, args: WrappedStruct, ret: Any, func: Bou
             for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
                 pc = PRIInfo.Owner
                 index = pc.GetMissionIndexForMission(mission)
-                pt = pc.GetCurrentPlaythrough()
-                pc.MissionPlaythroughData[pt].MissionList.pop(index)
-                pc.SetMissionStatus(index, 0)
+                pc.SetMissionStatus(index, 1)
 
 
 @hook("WillowGame.WillowPlayerController:GetMissionEligibility", Type.PRE)
@@ -96,7 +94,8 @@ def DD_GetMissionEligibility(obj: UObject, args: WrappedStruct, ret: Any, func: 
             if func(args) == 0:
                 return
 
-            mission_path = args.InMission._path_name()
+            mission = args.InMission
+            mission_path = mission._path_name()
             if mission_path in get_randomizer_dict().keys() and get_mission_status(mission_path) == 4:
                 return Block, 0
 
@@ -131,8 +130,8 @@ def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: 
                             
                 index = pc.GetMissionIndexForMission(mission)
                 pt = pc.GetCurrentPlaythrough()
-                pc.MissionPlaythroughData[pt].MissionList[index].Objectives = []
-                pc.SetMissionStatus(index, 0)
+                for objective in pc.MissionPlaythroughData[pt].MissionList[index].Objectives:
+                    objective.CurrentAmount = 0
 
 
 
