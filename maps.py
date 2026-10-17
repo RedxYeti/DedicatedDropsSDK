@@ -30,7 +30,7 @@ class Map:
 
 
 class AridBadlands(Map):
-    name = "Arid_P"
+    name = "arid_p"
 
     def on_map_loaded(self):
         if get_randomizer_value() and get_loot_rando():
@@ -50,12 +50,10 @@ class SkagGully(Map):
         nine_toes_replay.OutputLinks[3].Links = [make_new_link(nine_toes_toggle)]
 
         if get_randomizer_value() and get_loot_rando():
-            print("skag gully")
             if get_mission_status('Z0_Missions.Missions.M_BanditPresence1'):
                 bandit_echo = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_1")
                 apply_behavior = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.SeqAct_ApplyBehavior_74")
                 bandit_echo.OutputLinks[3].Links = [make_new_link(apply_behavior)]
-
 
 
 class DahlHeadlands(Map):
@@ -66,6 +64,17 @@ class DahlHeadlands(Map):
         starting_mel_runners = find_object("Object", "interlude_1_p.TheWorld:PersistentLevel.Main_Sequence.MadMel.GateLogic.SeqAct_ActivateRemoteEvent_0")
         mel_mission_disabler.OutputLinks[0].Links = [make_new_link(starting_mel_runners)]
         
+
+class NewHaven(Map):
+    name = "scrap_newhaven_p"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            if get_mission_status("Z0_Missions.Missions.M_RefugeeTwoWrongs") == 4:
+                journal = find_object("Object", "scrap_newhaven_p.TheWorld:PersistentLevel.Main_Sequence.Refugee.WillowSeqEvent_MissionStatusChanged_0")
+                apply_behavior = find_object("Object", "scrap_newhaven_p.TheWorld:PersistentLevel.Main_Sequence.Refugee.SeqAct_ApplyBehavior_1")
+                journal.OutputLinks[3].Links = [make_new_link(apply_behavior)]
+
 
 class RustCommonsEast(Map):
     name = "Trash_p"
