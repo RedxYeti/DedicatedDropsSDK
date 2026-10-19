@@ -39,6 +39,28 @@ class AridBadlands(Map):
                 apply_behavior = find_object("Object","Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.SeqAct_Toggle_0")
                 cigars.OutputLinks[3].Links = [make_new_link(apply_behavior)]
 
+            if get_mission_status("Z0_Missions.Missions.M_MissingTools") >= 1:
+                links = find_object("Object", "Arid_Farmstead.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Switch_0").OutputLinks[4]
+                links.Links = [links.Links[1], links.Links[2]]
+
+                tk = find_object('WillowInteractiveNPC','Arid_P.TheWorld:PersistentLevel.WillowInteractiveNPC_0')
+                tk.DrawScale3D.X = 4
+                tk.DrawScale3D.Y = 4
+                tk.DrawScale3D.Z = 4
+                tk.Location.X = -28364
+                tk.Location.Y = 27422
+                tk.Location.Z = 350
+                tk.Rotation.Yaw = 49848
+                tk.bHidden = True
+
+                tk_def = find_object('InteractiveNPCDefinition', 'gd_MissionNPCs.TKBaha')
+                tk_def.CollisionType = 4
+
+                if get_mission_status("Z0_Missions.Missions.M_MissingTools") == 4:
+                    ambush_spawns = find_object("Object", "Arid_Farmstead.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_3")
+                    ambush_spawns.OutputLinks = []
+
+
             
 
 class SkagGully(Map):

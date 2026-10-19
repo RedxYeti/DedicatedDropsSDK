@@ -849,7 +849,7 @@ class Vulcana(Enemy):
 class MrShank(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.Prisoners.Named.Pawn_Balance_Shank'
     pawn_name = 'Mr. Shank'
-    drop_chance = MEDIUM
+    drop_chance = COMMON
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):

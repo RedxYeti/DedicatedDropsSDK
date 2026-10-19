@@ -15,12 +15,53 @@ oidRandomizer = BoolOption(
 )
 
 oidLootRando = seed_system.BoolSeedOption(
-    "Discount Loot Rando",
+    "Loot Randomizer",
     False,
     "On",
     "Off",
     description="Include side quests and a few extra drops."
 )
+
+oidUnderdome = seed_system.BoolSeedOption(
+    "Underdome (5 Rounds Only)",
+    True,
+    "On",
+    "Off",
+    description="Adds the 5 Rounds Mission of Underdome to the drop list. 20 rounds is not in at all."
+)
+
+oidCollectathons = seed_system.BoolSeedOption(
+    "Collectathons",
+    True,
+    "On",
+    "Off",
+    description="Adds missions like crystal havest, brains, claptrap components. Brains Collection 5 has been lowered to 100 instead of 250."
+)
+
+oidSlaughters = seed_system.BoolSeedOption(
+    "Circle of Slaughters",
+    True,
+    "On",
+    "Off",
+    description="Adds all the base game slaughter missions."
+)
+
+oidDuty = seed_system.BoolSeedOption(
+    "Circle of Duty",
+    True,
+    "On",
+    "Off",
+    description="Adds Circle of Duty missions."
+)
+
+oidCraw = seed_system.BoolSeedOption(
+    "Crawmerax",
+    True,
+    "On",
+    "Off",
+    description="Add Crawmerax mission and enemy to the locations."
+)
+
 
 oidHintType = seed_system.BoolSeedOption(
     "Hint Type",
@@ -30,8 +71,16 @@ oidHintType = seed_system.BoolSeedOption(
     description="Choose if item hints show item names or just descriptions."
 )
 
+
+seed_options = [oidLootRando, 
+                oidUnderdome,
+                oidCollectathons,
+                oidSlaughters,
+                oidDuty,
+                oidCraw
+            ]
 version0 = seed_system.SeedFormat(
-    version=0, format_string="xxxxx-xxxxx", seed_options=[oidLootRando, oidHintType]
+    version=0, format_string="xxxxx-xxxxx", seed_options=seed_options
 )
 
 RANDOMIZER_DICT = {}
@@ -82,11 +131,11 @@ class DedicatedDropsSeed(seed_system.Seed):
             for mission in all_missions:
                 RANDOMIZER_DICT[mission.mission_path] = "dud"
                 all_locations.append(mission.mission_path)
+
             print(f"num items: {len(current_drop_list)}")
             print(f"num locations: {len(all_locations)}")
 
 
-            HIDDEN_OPTIONS = []
             from .missions import get_num_drops
             while len(current_drop_list):
                 picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
@@ -99,25 +148,9 @@ class DedicatedDropsSeed(seed_system.Seed):
 
 
                 picked_location = all_locations.pop(self.random.randrange(len(all_locations)))
-                if picked_item.item_path == "DedicatedDropsRando.Artifacts.Pool_Shock_Artifact":
-                    print(picked_location)
+                print(f"{picked_location} >>> {picked_item.item_name}")
                 RANDOMIZER_DICT[picked_location] = picked_item
-                #if get_num_drops(picked_location):
-                #    option_value = {
-                #        "picked_item_path": picked_item.item_path,
-                #        "picked_item_name": picked_item.item_name,
-                #        "is_unlocked": False
-                #    }
-#
-                #else:
-                #    option_value = {
-                #        "picked_item_path": picked_item.item_path,
-                #        "picked_item_name": picked_item.item_name,
-                #        "is_unlocked": False
-                #    }
-#
-                #new_option = HiddenOption(picked_location, option_value)
-                #HIDDEN_OPTIONS.append(new_option)
+
 
 
             load_package('DedicatedDropsWeapons')
@@ -149,6 +182,7 @@ class DedicatedDropsSeed(seed_system.Seed):
                     rewards[0] = dud_object
                     current_mission.ItemRewards = rewards           
 
+
 def get_hidden_options():
     return HIDDEN_OPTIONS
 
@@ -168,6 +202,10 @@ def get_randomizer_dict():
     return RANDOMIZER_DICT
 
 #todo
-#add mission resets on mod enable
 #make specific package load function
-#mission dependencies on rando enable
+#underdome option
+#collectathon missions option
+#circle of duty option
+#craw option
+#remove 100% drop coms
+#remove omg apc?
