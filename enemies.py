@@ -1,4 +1,4 @@
-from mods_base import get_pc, SliderOption
+from mods_base import get_pc, SliderOption, BoolOption
 from unrealsdk import find_object,find_class,load_package,make_struct,construct_object
 from unrealsdk.unreal import UObject 
 from random import randint, Random
@@ -16,7 +16,13 @@ oidALSlider = SliderOption(
     description="Item part quality scales with your player level. If you don't like the quality of your drops at your current level, lower this for worse parts or increase it for better parts.\nThe option slider only shows values that end in 0.5 increments so youll have to count. :)"
 )
 
-
+oidHintType = BoolOption(
+    "Hint Type",
+    False,
+    "Spoiler",
+    "Vague",
+    description="Controls what shows on the hints.\n Vague will be a description of the item, Spoiler will be the items name."
+)
 
 VERY_LOW:int = 2
 LOW:int = 10
@@ -102,11 +108,12 @@ class Enemy:
         load_package('gd_itempools_custom')
         if get_randomizer_value() and get_loot_rando():
             randomizer_dict = get_randomizer_dict()
-            if randomizer_dict[self.balance_state] == "dud":
+            if randomizer_dict[self.balance_state] == "Nothing":
                 pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
                 pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
             else:
                 if roll_for_drop(self.drop_chance):
+                    print(f"{self.pawn_name} >> {randomizer_dict[self.balance_state].item_name}")
                     pool_def = find_object("ItemPoolDefinition", randomizer_dict[self.balance_state].item_path)
                 else:
                     vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
@@ -119,7 +126,11 @@ class Enemy:
                     new_inv_bal.InventoryDefinition = new_item_def
                     new_item_def.ItemName = self.pawn_name
                     new_item = randomizer_dict[self.balance_state]
-                    new_item_def.CustomPresentations[0].Description = format_hint(new_item.hint_prefix, new_item.hint_suffix)
+                    if oidHintType.value:
+                        hint_desc = randomizer_dict[self.balance_state].item_name
+                    else:
+                        hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
+                    new_item_def.CustomPresentations[0].Description = hint_desc
                     new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
 
                     pool_def = new_pool
@@ -141,7 +152,7 @@ class Enemy:
                 item_to_drop = get_new_drop(self.balance_state, item)
                 pool_def = find_object('ItemPoolDefinition', item_to_drop)
                 spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
-                if self.balance_state not in locational_drops.keys():#type:ignore
+                if self.balance_state not in locational_drops.keys():
                     spawned_item.GiveTo(self.pawn, False)
                 else:
                     spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)#type:ignore
@@ -614,7 +625,7 @@ class OneEyedJack(Enemy):
 
     def on_enemy_death(self):
         if get_randomizer_value():
-            remove_item(self.pawn, "Madjack")
+            remove_item(self.pawn.InvManager, "Madjack")
             if roll_for_drop(MEDIUM):
                 self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_OneEyedJack')
 
@@ -997,12 +1008,12 @@ class Ajax(Enemy):
 
     def on_enemy_death(self):
         if get_randomizer_value():
-            remove_item(self.pawn, "Ajax's Spear")
+            remove_item(self.pawn.InvManager, "Ajax's Spear")
             if roll_for_drop(MEDIUM):
                 self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Ajax')
 
         if roll_for_drop(VERY_LOW):
-            remove_item(self.pawn, "Ajax's Spear")
+            remove_item(self.pawn.InvManager, "Ajax's Spear")
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Ogre_AjaxSpear')
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Ogre')

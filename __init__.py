@@ -1,15 +1,34 @@
 from typing import Any 
 import os
 
-from mods_base import hook, build_mod, keybind, get_pc,BoolOption, ButtonOption,MODS_DIR, NestedOption, ENGINE
-from unrealsdk import find_object, find_class, find_all
+from mods_base import hook, build_mod, keybind, get_pc, BoolOption, ButtonOption, MODS_DIR, NestedOption, ENGINE, command
+from unrealsdk import find_object, find_class, find_all, load_package
 from unrealsdk.hooks import Type, Block, add_hook, prevent_hooking_direct_calls
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from .maps import Map, get_mission_status
-from .enemies import Enemy, oidALSlider
+from .enemies import Enemy, oidALSlider, oidHintType
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando
-from .missions import get_num_drops
+from .missions import get_num_drops, CLAPTRAP_MISSIONS
+
+
+@hook("WillowGame.WillowPickup:EnableRagdollCollision", Type.PRE)
+def DD_EnableRagdollCollision(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    obj.CollisionComponent.SetRBCollidesWithChannel(1, False)
+    obj.CollisionComponent.SetRBCollidesWithChannel(2, False)
+    obj.CollisionComponent.SetRBCollidesWithChannel(16, False)
+    obj.CollisionType = 6
+    return Block
+
+
+@hook("WillowGame.WillowGameInfo:PostCommitMapChange", Type.POST)
+def DD_PostCommitMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    map_name = ENGINE.GetCurrentWorldInfo().GetMapName()
+
+    map_class = Map.registry.get(map_name)
+    if map_class:
+        map_class().on_map_loaded_post()
+        
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -66,6 +85,7 @@ def LoadGameCheck(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFuncti
     if not oidOasis.value and args.openurl == 'Scrap_Oasis_P?listen':
         func('Arid_Arena_Coliseum_P?listen')
         return Block
+
     
 item_pool_default = find_class('ItemPool').ClassDefaultObject
 def spawn_mission_reward(inv_bal:UObject, game_stage:int, pc:UObject, awesome_level:int) -> UObject:
@@ -83,8 +103,13 @@ def DD_extChoiceConfirmed(obj: UObject, args: WrappedStruct, ret: Any, func: Bou
         if mission_element.Status == 0 and get_mission_status(mission._path_name()) == 4:
             for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
                 pc = PRIInfo.Owner
-                index = pc.GetMissionIndexForMission(mission)
-                pc.SetMissionStatus(index, 1)
+                pt = pc.GetCurrentPlaythrough()
+                has_mission, index = pc.PlayerHasMission(mission)
+                if has_mission:
+                    for objective in pc.MissionPlaythroughData[pt].MissionList[index].Objectives:
+                        objective.CurrentAmount = 0 
+                    pc.MissionPlaythroughData[pt].MissionList.pop(index)
+
 
 
 @hook("WillowGame.WillowPlayerController:GetMissionEligibility", Type.PRE)
@@ -95,13 +120,21 @@ def DD_GetMissionEligibility(obj: UObject, args: WrappedStruct, ret: Any, func: 
                 return
 
             mission = args.InMission
+            if not mission:
+                return
             mission_path = mission._path_name()
             if mission_path in get_randomizer_dict().keys() and get_mission_status(mission_path) == 4:
                 return Block, 0
 
 
+@hook("WillowGame.MissionDefinition:GetExperienceReward", Type.PRE)
+def DD_GetExperienceReward(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any: 
+    if oidDisableSideQuestXP.value and obj._path_name() in get_randomizer_dict().keys():
+        return Block, 0
+
+
 @hook("WillowGame.MissionTracker:GrantMissionRewards", Type.POST)
-def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
     if get_randomizer_value() and get_loot_rando():
         mission = args.InMission
         mission_path = mission._path_name()
@@ -109,7 +142,17 @@ def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: 
         if mission._path_name() in randomizer_dict.keys():
             for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
                 pc = PRIInfo.Owner
-                if not PRIInfo.Owner.Pawn:
+                if mission_path in CLAPTRAP_MISSIONS:
+                    tracking_mission_name = f"DedicatedDropsRando.Missions.ClapTrap.{mission.Name}"
+                    if get_mission_status(tracking_mission_name) != 4:
+                        tracking_mission = find_object("MissionDefinition", tracking_mission_name)
+                        pc.ClientAddMission(tracking_mission)
+                        has_mission, index = pc.PlayerHasMission(tracking_mission)
+                        if has_mission:
+                            pc.SetMissionStatus(index, 2)
+                            pc.ConditionalGrantRewardsAndCompleteMission(tracking_mission, pc.PlayerReplicationInfo)
+
+                if not PRIInfo.Owner.GetInventoryPawn():
                     continue
                 pawn = pc.GetInventoryPawn()
 
@@ -117,7 +160,6 @@ def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: 
                 if num_drops > 0:
                     game_stage = mission.GetGameStage()
                     awesome_level = mission.GetAwesomeLevel()
-                    print(randomizer_dict[mission_path])
                     if randomizer_dict[mission_path].hint_suffix == "Class Mod":
                         item_reward = mission.GetItemRewardForPlayer(pc)
                     else:
@@ -126,14 +168,7 @@ def DD_GlobalCompleteMission(obj: UObject, args: WrappedStruct, ret: Any, func: 
                     for i in range(num_drops):
                         inv = spawn_mission_reward(item_reward, game_stage, pc, awesome_level)
                         inv.GiveTo(pawn, False)
-                        pc.CloneMissionReward(inv)                
-                            
-                index = pc.GetMissionIndexForMission(mission)
-                pt = pc.GetCurrentPlaythrough()
-                for objective in pc.MissionPlaythroughData[pt].MissionList[index].Objectives:
-                    objective.CurrentAmount = 0
-
-
+                        pc.CloneMissionReward(inv) 
 
   
 reload_bind_hit = False
@@ -201,6 +236,14 @@ def xp_gain_toggled(option, new_value):
     value = 0 if new_value else 1
     get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {value}")
 
+@command("togglexp")
+def toggle_xp(*_):
+    value = oidBlockXPGain.value
+    value = not value
+    get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {value}")
+    oidBlockXPGain.value = value
+    dedicated_drops.save_settings()
+
 
 def open_drop_chances(option):
     stripped_dir = str(MODS_DIR).strip("sdk_mods")
@@ -233,10 +276,28 @@ oidOasis = BoolOption(
     description=f"Turn this on if you have oasis installed.",
 )
 
+oidDisableSideQuestXP = BoolOption(
+    "Disable Sidequest XP",
+    False,
+    "On",
+    "Off",
+    description="Disables Repeatable Sidequest XP for Loot Rando."
+)
+
+main_seed_options = NestedOption(
+    "Seed Options",
+    children=[
+            DedicatedDropsSeed.new_seed_menu(),
+            DedicatedDropsSeed.edit_seeds_button(),
+            DedicatedDropsSeed.select_seed_menu()
+    ]
+)
+
 seed_options = [oidRandomizer,
-                DedicatedDropsSeed.new_seed_menu(),
-                DedicatedDropsSeed.edit_seeds_button(),
-                DedicatedDropsSeed.select_seed_menu()]
+                oidHintType,
+                oidDisableSideQuestXP,
+                main_seed_options
+]
 
 oidRandomizerNest = NestedOption(
     "Random Mode",

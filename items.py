@@ -13,12 +13,11 @@ class HintPrefix(StrEnum):
     UNSET = "Unset"
 
 class HintSuffix(StrEnum):
-    REPEATER = "Pistol"
-    REVOLVER = "Pistol"
-    MACHINEPISTOL = "Pistol"
+    PISTOL = "Pistol"
     SHOTGUN = "Shotgun"
     COMBATRIFLE = "Assault Rifle"
     MACHINEGUN = "Assault Rifle"
+    ASSAULTRIFLE = "Assault Rifle"
     SMG = "SMG"
     SNIPER = "Sniper"
     LAUNCHER = "Launcher"
@@ -34,13 +33,13 @@ class HintSuffix(StrEnum):
 def format_hint(prefix:HintPrefix, suffix:HintSuffix) -> str:
     match prefix:
         case HintPrefix.COMMON: 
-            return f"<font color='#FFAAAA'>{prefix} {suffix}</font>"
+            return f"<font color='#FFD6BD'>{prefix} {suffix}</font>"
         
         case HintPrefix.UNIQUE: 
-            return f"<font color='#2F78FF'>{prefix} {suffix}</font>"
+            return f"<font color='#FF1100'>{prefix} {suffix}</font>"
         
         case HintPrefix.HYBRID: 
-            return f"<font color='#2F78FF'>{prefix} {suffix}</font>"
+            return f"<font color='#FF0088'>{prefix} {suffix}</font>"
         
         case HintPrefix.LEGENDARY:
             return f"<font color='#DC7800'>{prefix} {suffix}</font>"
@@ -81,12 +80,13 @@ all_items = [
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat3.Pool_Gunman_Sharpshooter_Warrior_Tank_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 3: Gunman / Sharpshooter / Warrior / Tank"),
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat3.Pool_Patriot_Gunfighter_Specialist_Badass_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
-             "Mat 3: Patriot/ Gunfighter / Specialist / Badass"),
+             "Mat 3: Patriot / Gunfighter / Specialist / Badass"),
 
-    ItemData("DedicatedDropsRando.Artifacts.Pool_Shock_Artifact", HintPrefix.ELEMENTAL, HintSuffix.ARTIFACT, "Shock Artifact"),
-    ItemData("DedicatedDropsRando.Artifacts.Pool_Corrosive_Artifact", HintPrefix.ELEMENTAL, HintSuffix.ARTIFACT, "Corrosive Artifact"),
-    ItemData("DedicatedDropsRando.Artifacts.Pool_Explosive_Artifact", HintPrefix.ELEMENTAL, HintSuffix.ARTIFACT, "Explosive Artifact"),
-    ItemData("DedicatedDropsRando.Artifacts.Pool_Incendiary_Artifact", HintPrefix.ELEMENTAL, HintSuffix.ARTIFACT, "Incendiary Artifact"),
+    ItemData("DedicatedDropsRando.Coms.Pools.NonLoyalty.Mat2.Pool_Marine_Truxican_Spectre_Ogre_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
+             "Mat 2: Marine / Truxican / Spectre / Ogre"),
+    ItemData("DedicatedDropsRando.Coms.Pools.NonLoyalty.Mat3.Pool_Marine_Truxican_Spectre_Ogre_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
+             "Mat 3: Marine / Truxican / Spectre / Ogre"),
+
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_IronClad", HintPrefix.PEARL, HintSuffix.SHIELD, "IronClad"),
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_Omega", HintPrefix.PEARL, HintSuffix.SHIELD, "Omega"),
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_Rose", HintPrefix.PEARL, HintSuffix.SHIELD, "Rose"),
@@ -141,29 +141,29 @@ all_items = [
     ItemData("DedicatedDropsWeapons.Pools.Launchers.Pool_Rhino", HintPrefix.LEGENDARY, HintSuffix.LAUNCHER, "Rhino"),
     ItemData("DedicatedDropsWeapons.Pools.Launchers.Pool_Rhino_TheRoaster", HintPrefix.HYBRID, HintSuffix.WEAPON, "TheRoaster/Rhino"),
     ItemData("DedicatedDropsWeapons.Pools.Launchers.Pool_Undertaker", HintPrefix.LEGENDARY, HintSuffix.LAUNCHER, "Undertaker"),
-    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Reaper", HintPrefix.LEGENDARY, HintSuffix.MACHINEPISTOL, "Reaper"),
-    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Stalker", HintPrefix.PEARL, HintSuffix.MACHINEPISTOL, "Stalker"),
-    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Thanatos", HintPrefix.LEGENDARY, HintSuffix.MACHINEPISTOL, "Thanatos"),
-    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Vengeance", HintPrefix.LEGENDARY, HintSuffix.MACHINEPISTOL, "Vengeance"),
+    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Reaper", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Reaper"),
+    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Stalker", HintPrefix.PEARL, HintSuffix.PISTOL, "Stalker"),
+    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Thanatos", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Thanatos"),
+    ItemData("DedicatedDropsWeapons.Pools.MP.Pool_Vengeance", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Vengeance"),
     ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_ChiquitoAmigo", HintPrefix.UNIQUE, HintSuffix.WEAPON, "Chiquito Amigo"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Firehawk", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Firehawk"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Gemini", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Gemini"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Hornet"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Invader (Pistol)"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Nemesis", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Nemesis"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Firehawk", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Firehawk"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Gemini", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Gemini"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Hornet"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Invader (Pistol)"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Nemesis", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Nemesis"),
     ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Nemesis_Invader", HintPrefix.HYBRID, HintSuffix.WEAPON, "Nemesis/Invader"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Protector"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Protector"),
     ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Protector_ChiquitoAmigo", HintPrefix.HYBRID, HintSuffix.WEAPON, "Chiquito Amigo/Protector"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Rebel", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Rebel"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Rebel", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Rebel"),
     ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_TheDove", HintPrefix.UNIQUE, HintSuffix.WEAPON, "The Dove"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Troll", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Troll"),
-    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Violator", HintPrefix.LEGENDARY, HintSuffix.REPEATER, "Violator"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Anaconda", HintPrefix.LEGENDARY, HintSuffix.REVOLVER, "Anaconda"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Aries", HintPrefix.PEARL, HintSuffix.REVOLVER, "Aries"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Chimera", HintPrefix.LEGENDARY, HintSuffix.REVOLVER, "Chimera"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler", HintPrefix.LEGENDARY, HintSuffix.REVOLVER, "Defiler"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Equalizer", HintPrefix.LEGENDARY, HintSuffix.REVOLVER, "Equalizer"),
-    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Unforgiven", HintPrefix.LEGENDARY, HintSuffix.REVOLVER, "Unforgiven"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Troll", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Troll"),
+    ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Violator", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Violator"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Anaconda", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Anaconda"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Aries", HintPrefix.PEARL, HintSuffix.PISTOL, "Aries"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Chimera", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Chimera"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Defiler"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Equalizer", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Equalizer"),
+    ItemData("DedicatedDropsWeapons.Pools.Revolver.Pool_Unforgiven", HintPrefix.LEGENDARY, HintSuffix.PISTOL, "Unforgiven"),
     ItemData("DedicatedDropsWeapons.Pools.SMG.Pool_Bitch", HintPrefix.LEGENDARY, HintSuffix.SMG, "Bitch"),
     ItemData("DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior", HintPrefix.HYBRID, HintSuffix.WEAPON, "Bone Shredder/Savior"),
     ItemData("DedicatedDropsWeapons.Pools.SMG.Pool_Gasher", HintPrefix.LEGENDARY, HintSuffix.SMG, "Gasher"),
@@ -190,4 +190,57 @@ all_items = [
     ItemData("gd_itempools_custom.CustomWeapons.Weapons_Reaver", HintPrefix.UNIQUE, HintSuffix.WEAPON, "Reaver's Edge"),
     ItemData("gd_itempools_custom.CustomWeapons.Weapons_Sledge", HintPrefix.UNIQUE, HintSuffix.WEAPON, "Sledge's Shotgun"),
     ItemData("gd_itempools_custom.CustomWeapons.Weapons_TaylorKobb", HintPrefix.UNIQUE, HintSuffix.WEAPON, "The Roaster"),
+
+    ItemData("DedicatedDropsRando.Weapons.Pools.AShotgun.Pool_AShotgun_Hyperion", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Hyperion Assault Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.AShotgun.Pool_AShotgun_Maliwan", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Maliwan Assault Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.AShotgun.Pool_AShotgun_SnS", HintPrefix.COMMON, HintSuffix.SHOTGUN, "S&S Assault Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.AShotgun.Pool_AShotgun_Vladof", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Vladof Assault Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.ASniper.Pool_ASniper_Dahl", HintPrefix.COMMON, HintSuffix.SNIPER, "Dahl Semi Auto Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.ASniper.Pool_ASniper_Hyperion", HintPrefix.COMMON, HintSuffix.SNIPER, "Hyperion Semi Auto Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.ASniper.Pool_ASniper_SnS", HintPrefix.COMMON, HintSuffix.SNIPER, "S&S Semi Auto Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.ASniper.Pool_ASniper_Torgue", HintPrefix.COMMON, HintSuffix.SNIPER, "Torgue Semi Auto Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.BSniper.Pool_BSniper_Atlas", HintPrefix.COMMON, HintSuffix.SNIPER, "Atlas Bolt Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.BSniper.Pool_BSniper_Jakobs", HintPrefix.COMMON, HintSuffix.SNIPER, "Jakobs Bolt Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.BSniper.Pool_BSniper_Maliwan", HintPrefix.COMMON, HintSuffix.SNIPER, "Maliwan Bolt Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.BSniper.Pool_BSniper_Vladof", HintPrefix.COMMON, HintSuffix.SNIPER, "Vladof Bolt Sniper"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CRifle.Pool_CRifle_Dahl", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Dahl Combat Rifle"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CRifle.Pool_CRifle_Hyperion", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Hyperion Combat Rifle"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CRifle.Pool_CRifle_Tediore", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Tediore Combat Rifle"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CShotgun.Pool_CShotgun_Atlas", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Atlas Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CShotgun.Pool_CShotgun_Dahl", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Dahl Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CShotgun.Pool_CShotgun_Jakobs", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Jakobs Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CShotgun.Pool_CShotgun_Tediore", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Tediore Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.CShotgun.Pool_CShotgun_Torgue", HintPrefix.COMMON, HintSuffix.SHOTGUN, "Torgue Shotgun"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Launcher.Pool_Launcher_Hyperion", HintPrefix.COMMON, HintSuffix.LAUNCHER, "Hyperion Launcher"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Launcher.Pool_Launcher_Maliwan", HintPrefix.COMMON, HintSuffix.LAUNCHER, "Maliwan Launcher"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Launcher.Pool_Launcher_Torgue", HintPrefix.COMMON, HintSuffix.LAUNCHER, "Torgue Launcher"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Launcher.Pool_Launcher_Vladof", HintPrefix.COMMON, HintSuffix.LAUNCHER, "Vladof Launcher"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MG.Pool_MG_Atlas", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Atlas Support MG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MG.Pool_MG_SnS", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "S&S Support MG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MG.Pool_MG_Torgue", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Torgue Support MG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MG.Pool_MG_Vladof", HintPrefix.COMMON, HintSuffix.ASSAULTRIFLE, "Vladof Support MG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MP.Pool_MP_Hyperion", HintPrefix.COMMON, HintSuffix.PISTOL, "Hyperion Machine Pistol"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MP.Pool_MP_SnS", HintPrefix.COMMON, HintSuffix.PISTOL, "S&S Machine Pistol"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.MP.Pool_MP_Vladof", HintPrefix.COMMON, HintSuffix.PISTOL, "Vladof Machine Pistol"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Atlas", HintPrefix.COMMON, HintSuffix.PISTOL, "Atlas Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Dahl", HintPrefix.COMMON, HintSuffix.PISTOL, "Dahl Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Hyperion", HintPrefix.COMMON, HintSuffix.PISTOL, "Hyperion Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Maliwan", HintPrefix.COMMON, HintSuffix.PISTOL, "Maliwan Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Sns", HintPrefix.COMMON, HintSuffix.PISTOL, "S&S Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Tediore", HintPrefix.COMMON, HintSuffix.PISTOL, "Tediore Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Repeater.Pool_Repeater_Torgue", HintPrefix.COMMON, HintSuffix.PISTOL, "Torgue Repeater"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Revolver.Pool_Revolver_Atlas", HintPrefix.COMMON, HintSuffix.PISTOL, "Atlas Revolver"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Revolver.Pool_Revolver_Dahl", HintPrefix.COMMON, HintSuffix.PISTOL, "Dahl Revolver"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Revolver.Pool_Revolver_Jakobs", HintPrefix.COMMON, HintSuffix.PISTOL, "Jakobs Revolver"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Revolver.Pool_Revolver_Maliwan", HintPrefix.COMMON, HintSuffix.PISTOL, "Maliwan Revolver"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.Revolver.Pool_Revolver_Tediore", HintPrefix.COMMON, HintSuffix.PISTOL, "Tediore Revolver"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.SMG.Pool_SMG_Dahl", HintPrefix.COMMON, HintSuffix.SMG, "Dahl SMG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.SMG.Pool_SMG_Hyperion", HintPrefix.COMMON, HintSuffix.SMG, "Hyperion SMG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.SMG.Pool_SMG_Maliwan", HintPrefix.COMMON, HintSuffix.SMG, "Maliwan SMG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.SMG.Pool_SMG_Tediore", HintPrefix.COMMON, HintSuffix.SMG, "Tediore SMG"),
+    ItemData("DedicatedDropsRando.Weapons.Pools.SMG.Pool_SMG_Torgue", HintPrefix.COMMON, HintSuffix.SMG, "Torgue SMG"),
+
 ]
+
+
+

@@ -1,11 +1,13 @@
 from mods_base import SETTINGS_DIR, BoolOption, HiddenOption
-from unrealsdk import load_package, find_object, make_struct
+from unrealsdk import load_package, find_object, make_struct,find_all
 from .all_drops import all_drops
 from .missions import all_missions
 from .items import all_items
 from random import Random, randrange
 from . import seed_system
 from typing import Any
+
+from .missions import all_missions, CIRCLE_MISSIONS, DUTY_MISSIONS, UNDERDOME_MISSIONS, CLAPTRAP_MISSIONS
 
 oidRandomizer = BoolOption(
     "Randomize Drops",
@@ -39,7 +41,7 @@ oidCollectathons = seed_system.BoolSeedOption(
 )
 
 oidSlaughters = seed_system.BoolSeedOption(
-    "Circle of Slaughters",
+    "Circle of Death/Slaughter",
     True,
     "On",
     "Off",
@@ -83,6 +85,7 @@ version0 = seed_system.SeedFormat(
     version=0, format_string="xxxxx-xxxxx", seed_options=seed_options
 )
 
+
 RANDOMIZER_DICT = {}
 HIDDEN_OPTIONS = []
 class DedicatedDropsSeed(seed_system.Seed):
@@ -110,7 +113,7 @@ class DedicatedDropsSeed(seed_system.Seed):
             #current_drop_list.sort()
             #for item in current_drop_list:
             #    print(f'ItemData("{item}", HintPrefix.UNSET, HintSuffix.UNSET, "temp_item_name"),')
-
+            RANDOMIZER_DICT = {}
             gd_globals = find_object('GlobalsDefinition', 'gd_globals.General.Globals')
             new_rarity = make_struct('RarityLevelColor')
             new_rarity.Color.R = 255
@@ -124,19 +127,60 @@ class DedicatedDropsSeed(seed_system.Seed):
             
             current_drop_list = [item for item in all_items]
 
+            if self.options[oidUnderdome]:
+                load_package('DedicatedDropsRando')
+                hellburb = find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_HellBurb")
+                gully = find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Gully")
+                angelic = find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Angelic")
+                hellburb.ObjectFlags |= 0x4000
+                gully.ObjectFlags |= 0x4000
+                angelic.ObjectFlags |= 0x4000
+                load_package("dlc2_packagedefinition")
+                DLC2_def = find_object("DLCPackageDefinition","dlc2_packagedefinition.DLC2_def")
+                DLC2_def.DLCMissions.append(hellburb)
+                DLC2_def.DLCMissions.append(gully)
+                DLC2_def.DLCMissions.append(angelic)
+
+            fix_claptrap_io()
+            add_tracker_missions()
+
             all_locations = []
             for enemy, drops in all_drops.items():
-                RANDOMIZER_DICT[enemy] = "dud"
+                RANDOMIZER_DICT[enemy] = "Nothing"
                 all_locations.append(enemy)
+
+            slaughters_enabled = self.options[oidSlaughters]
+            underdome_enabled = self.options[oidUnderdome]
+            collectathons_enabled = self.options[oidCollectathons]
+            craw_enabled = self.options[oidCraw]
+            duty_enabled = self.options[oidDuty]
+
+            seed_missions = []
             for mission in all_missions:
-                RANDOMIZER_DICT[mission.mission_path] = "dud"
+                if not slaughters_enabled and mission.mission_path in CIRCLE_MISSIONS:
+                    continue
+
+                if not underdome_enabled and mission.mission_path in UNDERDOME_MISSIONS:
+                    continue
+
+                if not collectathons_enabled and mission.collectathon:
+                    continue
+
+                if not craw_enabled and mission.mission_path == "dlc3_SideMissions.SideMissions.M_dlc3_UberBoss":
+                    continue
+
+                if not duty_enabled and mission.mission_path in DUTY_MISSIONS:
+                    continue
+
+
+                RANDOMIZER_DICT[mission.mission_path] = "Nothing"
                 all_locations.append(mission.mission_path)
+                seed_missions.append(mission)
 
             print(f"num items: {len(current_drop_list)}")
             print(f"num locations: {len(all_locations)}")
 
 
-            from .missions import get_num_drops
             while len(current_drop_list):
                 picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
                 load_package(picked_item.item_path)
@@ -148,10 +192,12 @@ class DedicatedDropsSeed(seed_system.Seed):
 
 
                 picked_location = all_locations.pop(self.random.randrange(len(all_locations)))
-                print(f"{picked_location} >>> {picked_item.item_name}")
+                #print(f"{picked_location} >>> {picked_item.item_name}")
                 RANDOMIZER_DICT[picked_location] = picked_item
 
-
+            for mission in find_all("MissionDefinition"):
+                if not mission.bPlotCritical and mission._path_name() not in RANDOMIZER_DICT.keys():
+                    print(f'MissionData("{mission.MissionName}", "{mission._path_name()}", 1),')
 
             load_package('DedicatedDropsWeapons')
             load_package('DedicatedDropsGear')
@@ -160,15 +206,15 @@ class DedicatedDropsSeed(seed_system.Seed):
             load_package('gd_itempools_custom')
             load_package('dlc3_gd_CommandDecks')
             dud_object = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool').BalancedItems[0].InvBalanceDefinition
-            for mission in all_missions:
+            for mission in seed_missions:
                 current_mission =  find_object("MissionDefinition", mission.mission_path)
                 rewards = [None, None, None, None, None]
-                if RANDOMIZER_DICT[mission.mission_path] != "dud":
+                if RANDOMIZER_DICT[mission.mission_path] != "Nothing":
                     load_package(RANDOMIZER_DICT[mission.mission_path].item_path)
                     drop = find_object("ItemPoolDefinition", RANDOMIZER_DICT[mission.mission_path].item_path).BalancedItems
                     if not drop:
                         print(RANDOMIZER_DICT[mission.mission_path].item_path)
-                    if RANDOMIZER_DICT[mission.mission_path].hint_suffix in ["Class Mod", "Artifact"]:
+                    if len(drop) == 4:
                         rewards[0] = None
                         rewards[1] = drop[0].InvBalanceDefinition
                         rewards[2] = drop[1].InvBalanceDefinition
@@ -182,6 +228,26 @@ class DedicatedDropsSeed(seed_system.Seed):
                     rewards[0] = dud_object
                     current_mission.ItemRewards = rewards           
 
+all_clappy = [
+    'Z0_MissionData.MissionObjects.Zone0_ClapTrap_SafeHouse',
+    'Z0_MissionData.MissionObjects.Zone0_ClapTrap_Cave',
+]
+
+def fix_claptrap_io():
+    for clappy in all_clappy:
+        load_package(clappy)
+        clappy_def = find_object('InteractiveObjectDefinition', clappy)
+        clappy_def.MissionReactions.MissionStatusBehaviorSets = ("Enabled", "Enabled", "Enabled", "Enabled")
+        clappy_def.CollisionType = 4
+        clappy_def.ObjectFlags |= 0x4000
+
+
+def add_tracker_missions():
+    load_package("DedicatedDropsRando")
+    for mission_path in CLAPTRAP_MISSIONS:
+        mission = find_object("MissionDefinition", f"DedicatedDropsRando.Missions.ClapTrap.{mission_path.split(".")[-1]}")
+        mission.ObjectFlags |= 0x4000
+        
 
 def get_hidden_options():
     return HIDDEN_OPTIONS

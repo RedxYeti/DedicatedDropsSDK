@@ -28,41 +28,47 @@ class Map:
     def on_map_loaded(self):
         pass
 
+    def on_map_loaded_post(self):
+        pass
+
 
 class AridBadlands(Map):
     name = "arid_p"
 
     def on_map_loaded(self):
         if get_randomizer_value() and get_loot_rando():
-            if get_mission_status("Z0_Missions.Missions.M_OwedMoneyDebt") == 4:
+            if get_mission_status("Z0_Missions.Missions.M_OwedMoneyDebt") >= 3:
                 cigars = find_object("Object", "Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.WillowSeqEvent_MissionStatusChanged_0")
-                apply_behavior = find_object("Object","Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.SeqAct_Toggle_0")
+                apply_behavior = find_object("Object","Arid_P.TheWorld:PersistentLevel.Main_Sequence.Missions.OwedMoney.SeqAct_ApplyBehavior_1")
                 cigars.OutputLinks[3].Links = [make_new_link(apply_behavior)]
 
             if get_mission_status("Z0_Missions.Missions.M_MissingTools") >= 1:
                 links = find_object("Object", "Arid_Farmstead.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Switch_0").OutputLinks[4]
                 links.Links = [links.Links[1], links.Links[2]]
-
-                tk = find_object('WillowInteractiveNPC','Arid_P.TheWorld:PersistentLevel.WillowInteractiveNPC_0')
-                tk.DrawScale3D.X = 4
-                tk.DrawScale3D.Y = 4
-                tk.DrawScale3D.Z = 4
-                tk.Location.X = -28364
-                tk.Location.Y = 27422
-                tk.Location.Z = 350
-                tk.Rotation.Yaw = 49848
-                tk.bHidden = True
-
                 tk_def = find_object('InteractiveNPCDefinition', 'gd_MissionNPCs.TKBaha')
                 tk_def.CollisionType = 4
+                tk = find_object('WillowInteractiveNPC','Arid_P.TheWorld:PersistentLevel.WillowInteractiveNPC_0')
+                tk.bHidden = True
 
-                if get_mission_status("Z0_Missions.Missions.M_MissingTools") == 4:
-                    ambush_spawns = find_object("Object", "Arid_Farmstead.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_3")
-                    ambush_spawns.OutputLinks = []
+            if get_mission_status("Z0_Missions.Missions.M_MissingTools") == 4:
+                ambush_spawns = find_object("Object", "Arid_Farmstead.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_3")
+                ambush_spawns.OutputLinks = []
 
 
+    def on_map_loaded_post(self):
+        if get_randomizer_value() and get_loot_rando():    
+            if get_mission_status("Z0_Missions.Missions.M_MissingTools") >= 1:
+                tk = find_object('WillowInteractiveNPC','Arid_P.TheWorld:PersistentLevel.WillowInteractiveNPC_0')
+                tk.DrawScale3D.X = 2
+                tk.DrawScale3D.Y = 2
+                tk.DrawScale3D.Z = 2
+                dead_tk = find_object('SkeletalMeshActor','Arid_Farmstead.TheWorld:PersistentLevel.SkeletalMeshActor_0')
+                waypoint = find_object('WillowWaypoint', 'Arid_P.TheWorld:PersistentLevel.WillowWaypoint_54')
+                waypoint.WorldBodyAttachTo(dead_tk)
+                tk.WorldBodyAttachTo(dead_tk)
             
 
+            
 class SkagGully(Map):
     name = "Arid_SkagGully_P"
 
@@ -76,6 +82,30 @@ class SkagGully(Map):
                 bandit_echo = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_1")
                 apply_behavior = find_object("Object", "Arid_SkagGully_P.TheWorld:PersistentLevel.Main_Sequence.SeqAct_ApplyBehavior_74")
                 bandit_echo.OutputLinks[3].Links = [make_new_link(apply_behavior)]
+
+
+class LostCave(Map):
+    name = "Arid_Cave_P"
+
+    def on_map_loaded_post(self):
+        io = find_object("WillowInteractiveObject", "Arid_Cave_P.TheWorld:PersistentLevel.WillowInteractiveObject_54")
+        clappy = find_object("WillowAIPawn", "Arid_Cave_P.TheWorld:PersistentLevel.WillowAIPawn_3")
+        waypoint = find_object('WillowWaypoint' , 'Arid_Cave_P.TheWorld:PersistentLevel.WillowWaypoint_0')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
+
+class SledgesSafehouse(Map):
+    name = "Arid_Bunker_P"
+
+    def on_map_loaded_post(self):
+        io = find_object("WillowInteractiveObject", 'Arid_Bunker_P.TheWorld:PersistentLevel.WillowInteractiveObject_10')
+        clappy = find_object("WillowAIPawn", 'Arid_Bunker_P.TheWorld:PersistentLevel.WillowAIPawn_3')
+        waypoint = find_object('WillowWaypoint', 'W_Arid_Bunker_P.TheWorld:PersistentLevel.WillowWaypoint_2')
+
+        waypoint.WorldBodyAttachTo(clappy)
+        io.WorldBodyAttachTo(clappy)
 
 
 class DahlHeadlands(Map):
@@ -181,6 +211,28 @@ class TheMill(Map):
             undead_ned_death.bEnabled = True
             complete_ned_mission = find_object("Object", "dlc1_mill_boss_p.TheWorld:PersistentLevel.Main_Sequence.WillowSeqAct_CompleteMission_1")
             ned_death.OutputLinks[0].Links = [make_new_link(complete_ned_mission)]
+
+
+class Underdome(Map):
+    name = "dlc2_lobby_p"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            bounty_board = find_object('WillowInteractiveObject','dlc2_lobby_p.TheWorld:PersistentLevel.WillowInteractiveObject_34')
+            hellburb = make_struct("MissionDirectorData", 
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_HellBurb"),
+                                   bBeginsMission=True,
+                                   bEndsMission=True)
+            gully = make_struct("MissionDirectorData", 
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Gully"),
+                                   bBeginsMission=True,
+                                   bEndsMission=True)
+            angelic = make_struct("MissionDirectorData",
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Angelic"),
+                                   bBeginsMission=True,
+                                   bEndsMission=True)
+
+            bounty_board.MissionDirectives = [hellburb,gully,angelic]
 
 
 class TBoneJunction(Map):
