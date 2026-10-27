@@ -71,7 +71,7 @@ def AnyPawnDied(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction
     if not obj.BalanceDefinitionState or not obj.BalanceDefinitionState.BalanceDefinition:
         return
     enemy_balance = obj.BalanceDefinitionState.BalanceDefinition._path_name()
-    #print(enemy_balance)
+    print(enemy_balance)
     enemy_class = Enemy.registry.get(enemy_balance)
     if enemy_class:
         enemy_inst = enemy_class()
@@ -170,6 +170,23 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
                         inv.GiveTo(pawn, False)
                         pc.CloneMissionReward(inv) 
 
+
+@hook("WillowGame.WillowPlayerController:PickupSomething", Type.PRE)
+def DD_PickupSomething(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    current_pickup = obj.GetCurrentPickupable()
+    if not current_pickup:
+        return
+    
+    def_data = current_pickup.Inventory.DefinitionData
+    if not hasattr(def_data, "ItemDefinition"):
+        return
+
+    presentation = def_data.ItemDefinition.Presentation
+    if presentation and presentation.Name == "DudPresentation":
+        obj.ClientSpawnPickupableMesh(current_pickup)
+        current_pickup.Behavior_Destroy()
+        return Block
+
   
 reload_bind_hit = False
 dlc4_maps = {
@@ -229,7 +246,7 @@ def reload_map():
                 
     pc.sg_save_game()
     current_map = pc.WorldInfo.GetMapName()
-    pc.openlArg(current_map)
+    pc.openl(current_map)
 
 
 def xp_gain_toggled(option, new_value):

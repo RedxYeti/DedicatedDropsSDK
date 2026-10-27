@@ -258,7 +258,7 @@ class MadMel(Enemy):
         if roll_for_drop(VERY_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Serpens')
         return super().on_enemy_death()
-    
+
 
 class Krom(Enemy):
     balance_state = 'gd_banditkromboss.Vehicle.Krom_Turret_Archetype'
@@ -267,7 +267,6 @@ class Krom(Enemy):
 
     def on_enemy_death(self):
         if get_randomizer_value():
-            remove_item(self.pawn.InvManager, "Krom's Sidearm")
             if roll_for_drop(MEDIUM):
                 self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_Krom')
 

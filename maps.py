@@ -128,12 +128,28 @@ class NewHaven(Map):
                 journal.OutputLinks[3].Links = [make_new_link(apply_behavior)]
 
 
+class TetanusWarrens(Map):
+    name = "Scrap_TrashCave_P"
+
+    def on_map_loaded(self):
+        weewee_mission_kismet =  find_object("Object", "Scrap_TrashCave_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_0")
+        weewee_mission_kismet.OutputLinks[3].Links = weewee_mission_kismet.OutputLinks[1].Links
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'Scrap_TrashCave_P.TheWorld:PersistentLevel.WillowAIPawn_34')
+        io = find_object('WillowInteractiveObject', 'Scrap_TrashCave_P.TheWorld:PersistentLevel.WillowInteractiveObject_91')
+        waypoint = find_object('WillowWaypoint' , 'Scrap_TrashCave_P.TheWorld:PersistentLevel.WillowWaypoint_2')
+
+        #io.WorldBodyAttachTo(clappy)
+        #waypoint.WorldBodyAttachTo(clappy)
+
+
 class RustCommonsEast(Map):
     name = "Trash_p"
 
     def on_map_loaded(self):
         jaynis_den = find_object('PopulationOpportunityDen','Trash_Aquaduct.TheWorld:PersistentLevel.PopulationOpportunityDen_8')
-        jaynis_den.Aspect.MissionReactions.MissionStatusOpportunityReaction = (1,0,1,0)        
+        jaynis_den.Aspect.MissionReactions.MissionStatusOpportunityReaction = (1,0,1,0)
 
 
 class SaltFlats(Map):
@@ -182,12 +198,6 @@ class TheVault(Map):
         teleporter_destination.bEnabled = True if get_mission_status("Z2_Missions.Missions.M_FindTheVault") != 4 else False
 
 
-class TetanusWarrens(Map):
-    name = "Scrap_TrashCave_P"
-
-    def on_map_loaded(self):
-        weewee_mission_kismet =  find_object("Object", "Scrap_TrashCave_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_0")
-        weewee_mission_kismet.OutputLinks[3].Links = weewee_mission_kismet.OutputLinks[1].Links
         
 
 class TheMill(Map):

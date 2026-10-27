@@ -143,6 +143,7 @@ class DedicatedDropsSeed(seed_system.Seed):
 
             fix_claptrap_io()
             add_tracker_missions()
+            fix_drop_pools()
 
             all_locations = []
             for enemy, drops in all_drops.items():
@@ -231,6 +232,7 @@ class DedicatedDropsSeed(seed_system.Seed):
 all_clappy = [
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_SafeHouse',
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_Cave',
+    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_RepairKit_TrashCave',
 ]
 
 def fix_claptrap_io():
@@ -247,7 +249,14 @@ def add_tracker_missions():
     for mission_path in CLAPTRAP_MISSIONS:
         mission = find_object("MissionDefinition", f"DedicatedDropsRando.Missions.ClapTrap.{mission_path.split(".")[-1]}")
         mission.ObjectFlags |= 0x4000
-        
+
+
+def fix_drop_pools():
+    load_package("gd_banditkromboss")
+    turret = find_object("WillowVehicle_WheeledVehicle", "gd_banditkromboss.Vehicle.Krom_Turret_Archetype")
+    if len(turret.OnDeath1) >= 4 and turret.OnDeath1[3].Class.Name == "Behavior_SpawnItems" and len(turret.OnDeath1[3].ItemPoolList) > 1:
+        turret.OnDeath1[3].ItemPoolList = [turret.OnDeath1[3].ItemPoolList[1]]
+    turret.ObjectFlags |= 0x4000
 
 def get_hidden_options():
     return HIDDEN_OPTIONS
@@ -269,9 +278,6 @@ def get_randomizer_dict():
 
 #todo
 #make specific package load function
-#underdome option
-#collectathon missions option
-#circle of duty option
-#craw option
 #remove 100% drop coms
 #remove omg apc?
+#fix tetanus warrens claptrap
