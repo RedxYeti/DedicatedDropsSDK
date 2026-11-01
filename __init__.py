@@ -8,9 +8,9 @@ from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from .maps import Map, get_mission_status
 from .enemies import Enemy, oidALSlider, oidHintType
-from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando
+from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
-
+from .locations import get_location
 
 @hook("WillowGame.WillowPickup:EnableRagdollCollision", Type.PRE)
 def DD_EnableRagdollCollision(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
@@ -140,6 +140,8 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
         mission_path = mission._path_name()
         randomizer_dict = get_randomizer_dict()
         if mission._path_name() in randomizer_dict.keys():
+            update_tracker(get_location(mission_path), True)
+
             for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
                 pc = PRIInfo.Owner
                 if mission_path in CLAPTRAP_MISSIONS:
@@ -156,6 +158,9 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
                     continue
                 pawn = pc.GetInventoryPawn()
 
+                if randomizer_dict[mission_path] == "Nothing":
+                    continue
+
                 num_drops = get_num_drops(mission_path) - 1
                 if num_drops > 0:
                     game_stage = mission.GetGameStage()
@@ -169,6 +174,20 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
                         inv = spawn_mission_reward(item_reward, game_stage, pc, awesome_level)
                         inv.GiveTo(pawn, False)
                         pc.CloneMissionReward(inv) 
+
+
+@hook("Engine.Inventory:GiveTo", Type.PRE)
+def DD_GiveTo(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if args.Other.Class.Name != "WillowPlayerPawn":
+        return
+    
+    def_data = obj.DefinitionData
+    if not hasattr(def_data, "ItemDefinition"):
+        return
+
+    presentation = def_data.ItemDefinition.Presentation
+    if presentation and presentation.Name == "DudPresentation":
+        return Block
 
 
 @hook("WillowGame.WillowPlayerController:PickupSomething", Type.PRE)

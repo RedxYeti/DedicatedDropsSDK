@@ -140,8 +140,20 @@ class TetanusWarrens(Map):
         io = find_object('WillowInteractiveObject', 'Scrap_TrashCave_P.TheWorld:PersistentLevel.WillowInteractiveObject_91')
         waypoint = find_object('WillowWaypoint' , 'Scrap_TrashCave_P.TheWorld:PersistentLevel.WillowWaypoint_2')
 
-        #io.WorldBodyAttachTo(clappy)
-        #waypoint.WorldBodyAttachTo(clappy)
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
+
+class CrazyEarls(Map):
+    name = "Scrap_Scrapyard_P"
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'Scrap_Scrapyard_P.TheWorld:PersistentLevel.WillowAIPawn_3')
+        io = find_object('WillowInteractiveObject', 'Scrap_Scrapyard_P.TheWorld:PersistentLevel.WillowInteractiveObject_31')
+        waypoint = find_object('WillowWaypoint' , 'Scrap_Scrapyard_P.TheWorld:PersistentLevel.WillowWaypoint_32')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
 
 
 class RustCommonsEast(Map):
@@ -197,8 +209,6 @@ class TheVault(Map):
         teleporter_destination = find_object("Object", "Waste_Vault_P.TheWorld:PersistentLevel.Main_Sequence.Transitions.WillowSeqEvent_MissionStatusChanged_0")
         teleporter_destination.bEnabled = True if get_mission_status("Z2_Missions.Missions.M_FindTheVault") != 4 else False
 
-
-        
 
 class TheMill(Map):
     name = "dlc1_mill_boss_p"

@@ -4,8 +4,9 @@ from unrealsdk.unreal import UObject
 from random import randint, Random
 import time
 
-from .randomizer import get_new_drop, get_randomizer_value, get_loot_rando, get_randomizer_dict
+from .randomizer import get_new_drop, get_randomizer_value, get_loot_rando, get_randomizer_dict, update_tracker
 from .items import format_hint
+from .locations import get_location,Location
 
 oidALSlider = SliderOption(
     "Loot Scale Mult",
@@ -31,6 +32,9 @@ MEDIUM:int = 20
 COMMON:int = 33
 
 RANDOM_LEGENDARY:int = 8
+MOB_FARM:int = 3
+BADASS_MOB_FARM:int = 7
+
 
 #VERY_LOW:int =100
 #LOW:int = 100
@@ -88,10 +92,12 @@ class Enemy:
     balance_state:str
     pawn_name:str
     drop_chance:int
+    mob_farm:bool = False
+    num_drops:int = 1
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-        Enemy.registry[cls.balance_state] = cls#type:ignore
+        Enemy.registry[cls.balance_state] = cls
     
     def __init__(self) -> None:
         self.pawn: UObject
@@ -105,16 +111,21 @@ class Enemy:
         load_package('DedicatedDropsGear')
         load_package('DedicatedDropsPools')
         load_package('DedicatedDropsRando')
-        load_package('gd_itempools_custom')
+        #load_package('gd_itempools_custom')
+        #load_package('dlc3_gd_itempools')
         if get_randomizer_value() and get_loot_rando():
             randomizer_dict = get_randomizer_dict()
+            dropped = False
             if randomizer_dict[self.balance_state] == "Nothing":
                 pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
                 pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
+                dropped = True
             else:
                 if roll_for_drop(self.drop_chance):
-                    print(f"{self.pawn_name} >> {randomizer_dict[self.balance_state].item_name}")
-                    pool_def = find_object("ItemPoolDefinition", randomizer_dict[self.balance_state].item_path)
+                    path = randomizer_dict[self.balance_state].item_path
+                    load_package(path)
+                    pool_def = find_object("ItemPoolDefinition", path)
+                    dropped = True
                 else:
                     vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
                     inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
@@ -134,15 +145,18 @@ class Enemy:
                     new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
 
                     pool_def = new_pool
+                    print(pool_def)
 
 
             if pool_def:
                 awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
                 spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
-                if self.balance_state not in locational_drops.keys():#type:ignore
+                if self.balance_state not in locational_drops.keys():
                     spawned_item.GiveTo(self.pawn, False)
                 else:
-                    spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)#type:ignore
+                    spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
+
+            update_tracker(get_location(self.balance_state), dropped)
             return
         
         if len(self.items_to_drop):
@@ -155,7 +169,7 @@ class Enemy:
                 if self.balance_state not in locational_drops.keys():
                     spawned_item.GiveTo(self.pawn, False)
                 else:
-                    spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)#type:ignore
+                    spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
 
 
 class NineToes(Enemy):
@@ -1278,4 +1292,170 @@ class BloatedRakkTrap(Enemy):
         return super().on_enemy_death()
 
     
+class Crawmerax(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrabWorms.Pawn_Balance_Crawmerax'
+    pawn_name = 'Crawmerax'
+    drop_chance = 100
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
     
+    
+class LanceAssassin(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLAssassin'
+    pawn_name = 'Lance Assassin'
+    drop_chance = MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+class BadassLanceAssassin(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLAssassinBadass'
+    pawn_name = 'Badass Lance Assassin'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+#class Defiler(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_SpitZombie'
+#    pawn_name = 'Defiler'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+#
+#
+#class PsychoZombie(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_PsychoZombie'
+#    pawn_name = 'Psycho Zombie'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+#
+#    
+#class MidgetPsychoZombie(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_MidgetZombie'
+#    pawn_name = 'Midget Psycho Zombie'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+#    
+#    
+#class SuicideZombie(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_SuicideZombie'
+#    pawn_name = 'Suicide Zombie'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()  
+#    
+#    
+#class WereSkag(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.WereSkag.Pawn_Balance_WereSkag'
+#    pawn_name = 'Were Skag'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()    
+#
+#    
+#class BadassTankenstein(Enemy):
+#    balance_state = 'dlc1_gd_balance_enemies.Franken.Pawn_Balance_FrankenBadass'
+#    pawn_name = 'Badass Tankenstein'
+#    drop_chance = BADASS_MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+
+    
+class BadassPyroTrooper(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLFireBadass'
+    pawn_name = 'Badass Pyro Trooper'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+    
+class BadassShockTrooper(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLShockBadass'
+    pawn_name = 'Badass Shock Trooper'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+    
+    
+class BadassChemicalTrooper(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLCorrosiveBadass'
+    pawn_name = 'Badass Chemical Trooper'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+    
+        
+class BadassEngineer(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLEngineerBadass'
+    pawn_name = 'Badass Engineer'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+        
+        
+class BadassDefender(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLDefenderBadass'
+    pawn_name = 'Badass Defender'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+    
+    
+class BadassRocketeer(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_CLBadassRocketeer'
+    pawn_name = 'Badass Rocketeer'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+class Drifter(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.Drifters.Pawn_Balance_Drifter'
+    pawn_name = 'Drifter'
+    drop_chance = MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+class Devastator(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_Devastator'
+    pawn_name = 'Devastator'
+    drop_chance = MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()

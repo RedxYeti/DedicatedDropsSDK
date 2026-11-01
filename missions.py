@@ -6,6 +6,7 @@ class MissionData:
     mission_path:str
     num_drops:int
     collectathon:bool = False
+    freebie:bool = False
 
 
 def get_num_drops(in_mission:str) -> int:
@@ -52,6 +53,7 @@ CLAPTRAP_MISSIONS = [
 ]
 
 all_missions = [
+    MissionData("T.K. Has More Work", "Z0_Missions.Missions.M_TKHasMoreWork", 1, freebie=True),
     MissionData("By The Seeds Of Your Pants", "Z0_Missions.Missions.M_GatherSeeds", 1),
     MissionData("T.K.'s Life And Limb", "Z0_Missions.Missions.M_GetMyLegBack", 1),
     MissionData("Why Are They Here?", "Z0_Missions.Missions.M_BanditPresence1", 1),
@@ -64,6 +66,7 @@ all_missions = [
     MissionData("Scavenger: Sniper Rifle", "Z0_Missions.Missions.M_Scavenger2", 1),
     MissionData("Claptrap Rescue: Safe House", "Z0_Missions.Missions.M_ClaptrapRescueSafehouse", 1),
     MissionData("The Legend Of Moe and Marley", "Z0_Missions.Missions.M_MoeMarley", 2),
+    MissionData("Circle Of Death: Meat And Greet", "Z0_Missions.Missions.M_CircleMeatAndGreet", 1, freebie=True),
     MissionData("Circle Of Death: Round 1", "Z0_Missions.Missions.M_CircleOfDeath01", 1),
     MissionData("Circle Of Death: Round 2", "Z0_Missions.Missions.M_CircleOfDeath02", 1),
     MissionData("Circle Of Death: Final Round", "Z0_Missions.Missions.M_CircleOfDeath03", 1),
@@ -79,8 +82,10 @@ all_missions = [
     MissionData("Ghosts Of The Vault", "I1_Missions.Missions.M_AbandonedDig", 1),
     MissionData("Scavenger: Revolver", "I1_Missions.Missions.M_Scavenger3", 1),
     MissionData("Death Race Pandora", "I1_Missions.Missions.M_OpeningTheRaceTrack", 1),
+    MissionData("Claptrap Rescue: New Haven", "Z1_Missions.Missions.M_ClaptrapRescueNewHaven", 1, freebie=True),
     MissionData("King Tossing", "Z1_Missions.Missions.M_KingWeeWee", 1),
     MissionData("Corrosive Crystal Harvest", "Z1_Missions.Missions.M_GreenCrystalHarvest", 1, True),
+    MissionData("Is T.K. O.K.?", "Z0_Missions.Missions.M_MissingTools", 1, freebie=True),
     MissionData("Claptrap Rescue: Tetanus Warren", "Z1_Missions.Missions.M_ClaptrapRescueTrashCave", 1),
     MissionData("Hidden Journal: Rust Commons West", "Z1_Missions.Missions.M_RecoverLostData_2", 1),
     MissionData("Like A Moth To Flame", "Z0_Missions.Missions.M_Mothrak", 1),
@@ -93,12 +98,16 @@ all_missions = [
     MissionData("Today's Lesson: High Explosives", "Z1_Missions.Missions.M_EarlBanditOutpostDestroyed", 1),
     MissionData("Claptrap Rescue: Scrapyard", "Z1_Missions.Missions.M_ClaptrapRescueScrapyard", 1),
     MissionData("Earl Needs Food...Badly", "Z1_Missions.Missions.M_SkrappyNeedsFood", 1),
-    MissionData("Claptrap Rescue: Krom's Canyon", "Z1_Missions.Missions.M_ClaptrapRescueCanyon", 1),
+    MissionData("Missing Persons", "Z1_Missions.Missions.M_RefugeeMissingPersons", 1, freebie=True),
     MissionData("Two Wrongs Make A Right", "Z0_Missions.Missions.M_RefugeeTwoWrongs", 1),
+    MissionData("Claptrap Rescue: Krom's Canyon", "Z1_Missions.Missions.M_ClaptrapRescueCanyon", 1),
+    MissionData("Middle Of Nowhere No More: Investigate", "Z1_Missions.Missions.M_Miscommunication_Investigate", 1, freebie=True),
     MissionData("Middle Of Nowhere No More: Fuses? Really?", "Z1_Missions.Missions.M_Miscommunication_FindParts", 1),
     MissionData("Middle Of Nowhere No More: Small Favor", "Z1_Missions.Missions.M_Miscommunication_SmallFavor", 1),
+    MissionData("Middle Of Nowhere No More: Scoot On Back", "Z1_Missions.Missions.M_Miscommunication_ReturnToHelena", 1, freebie=True),
     MissionData("Scavenger: Shotgun", "Z1_Missions.Missions.M_Scavenger5", 1),
     MissionData("Hidden Journal: Rust Commons East", "Z2_Missions.Missions.M_RecoverLostData_3", 1),
+    MissionData("Circle Of Slaughter: Meat and Greet", "Z1_Missions.Missions.M_SlaughterMeatAndGreet", 1, freebie=True),
     MissionData("Circle Of Slaughter: Round 1", "Z1_Missions.Missions.M_SlaughterWave1", 1),
     MissionData("Circle Of Slaughter: Round 2", "Z1_Missions.Missions.M_SlaughterWave2", 1),
     MissionData("Circle Of Slaughter: Final Round", "Z1_Missions.Missions.M_SlaughterWave3", 2),
@@ -112,9 +121,11 @@ all_missions = [
     MissionData("Green Thumb", "Z1_Missions.Missions.M_GreenThumb", 1),
     MissionData("I've Got A Sinking Feeling...", "Z1_Missions.Missions.M_GunboatSabotage", 1),
     MissionData("Wanted: Fresh Fish", "Z1_Missions.Missions.M_WantedFreshFish", 1),
+    MissionData("Smoke Signals: Investigate Old Haven", "Z1_Missions.Missions.M_OldHaven_Investigate", 1, freebie=True),
     MissionData("Smoke Signals: Shut Them Down", "Z1_Missions.Missions.M_OldHaven_Smoked", 1),
     MissionData("Claptrap Rescue: Old Haven", "Z1_Missions.Missions.M_ClaptrapRescueOldHaven", 1),
     MissionData("Bandit Treasure: Three Corpses, Three Keys", "Z1_Missions.Missions.M_BanditTreasureThree", 1),
+    MissionData("Bandit Treasure: X Marks The Spot", "Z1_Missions.Missions.M_BanditTreasureXMarks", 1, freebie=True),
     MissionData("Claptrap Rescue: Trash Coast", "Z1_Missions.Missions.M_ClaptrapRescueTrashCoast", 1),
     MissionData("Bait And Switch", "Z1_Missions.Missions.M_BaitResearch", 1),
     MissionData("House Hunting", "Z1_Missions.Missions.M_SquatterHouseHunting", 1),
@@ -125,6 +136,7 @@ all_missions = [
     MissionData("Missing: Hank Reiss", "dlc1_missions.SideMissions.M_dlc1_LogCollection", 1),
     MissionData("Eggcellent Opportunity!", "dlc1_missions.SideMissions.M_dlc1_Eggs", 1),
     MissionData("Pumpkinhead", "dlc1_missions.SideMissions.M_dlc1_PumpkinHead", 1),
+    MissionData("TK Lives!", "dlc1_missions.SideMissions.M_dlc1_FindZombieTK", 1, freebie=True),
     MissionData("Brains", "dlc1_missions.SideMissions.M_dlc1_TKBrains1", 1, True),
     MissionData("Braaains", "dlc1_missions.SideMissions.M_dlc1_TKBrains2", 1, True),
     MissionData("Braaaaains", "dlc1_missions.SideMissions.M_dlc1_TKBrains3", 2, True),
@@ -133,6 +145,7 @@ all_missions = [
     MissionData("Leave It To The Professionals", "dlc1_missions.SideMissions.M_dlc1_BountyHunterLogs_priest", 1),
     MissionData("It's Alive!", "dlc1_missions.SideMissions.M_dlc1_FrankenBill", 1),
     MissionData("The Pack", "dlc1_missions.SideMissions.M_dlc1_WereskagPack", 1),
+    MissionData("Upsale", "dlc1_missions.SideMissions.M_dlc1_FixJakobsVending", 1, freebie=True),
     MissionData("Here We Go Again", "dlc1_missions.SideMissions.M_dlc1_BountyHunterLogs_Mill", 1),
     MissionData("Claptrap Rescue: The Lumber Yard", "dlc1_missions.SideMissions.M_dlc1_RepairClaptrap", 1),
     MissionData("Prove Yourself: Hell-Burbia", "DedicatedDropsRando.Missions.M_HellBurb", 1),
@@ -155,6 +168,7 @@ all_missions = [
     MissionData("Lost Lewts", "dlc3_SideMissions.SideMissions.M_dlc3_Treasure", 1),
     MissionData("Thrown for a Loop", "dlc3_SideMissions.SideMissions.M_dlc3_LoopDeLoop", 1),
     MissionData("Stain Removal", "dlc3_SideMissions.SideMissions.M_dlc3_Graffiti", 1),
+    MissionData("Circle of Duty: New Recruit", "dlc3_CircleMissions.MainMissions.M_dlc3_CircleMeet", 1, freebie=True),
     MissionData("Circle of Duty: Cadet", "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave1", 1),
     MissionData("Circle of Duty: Private", "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave2", 2),
     MissionData("Circle of Duty: Corporal", "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave3", 3),
@@ -169,9 +183,11 @@ all_missions = [
     MissionData("Parts Is Parts", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts3", 1, True),
     MissionData("We All Have Our Part To Play", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts4", 1, True),
     MissionData("A Part Of Something Larger Than Yourself", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts5", 1, True),
+    MissionData("Spa Vs. Spa", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Spa_Vs_Spa", 1, freebie=True),
     MissionData("Burnin' Rubber", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_Burn_Rubber", 1),
     MissionData("Like Shootin' Rakk In A Barrel", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Shooting_Rakks_Barrel", 1),
     MissionData("One-UpmanPipp", "DLC4_Tartarus_Stat_Missions.SideMissions.M_side_dlc4_OneUpmanPipp", 1),
+    MissionData("It's A Trap... Clap", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Repair_Trap_Clap", 1, freebie=True),
     MissionData("Finger Lickin' Bad!", "DLC4_Sanders_Gorge_Missions.MainMissions.M_dlc4_Finger_Lickin_Bad", 1),
     MissionData("Taking Stock", "DLC4_D_Faults_Missions.SideMissions.M_DLC4_TakingStock", 1),
     MissionData("Old Spicy", "DLC4_SS_Canyon_Missions.SideMissions.M_side_dlc4_OldSpicy", 1),
@@ -179,16 +195,6 @@ all_missions = [
     MissionData("Not My Fault", "DLC4_D_Faults_Missions.SideMissions.M_DLC4_DFault", 1),
 ]
 
-frees = [
-    MissionData("Circle Of Death: Meat And Greet", "Z0_Missions.Missions.M_CircleMeatAndGreet", 1),
-    MissionData("Missing Persons", "Z1_Missions.Missions.M_RefugeeMissingPersons", 1),
-    MissionData("Bandit Treasure: X Marks The Spot", "Z1_Missions.Missions.M_BanditTreasureXMarks", 1),
-    MissionData("Claptrap Rescue: New Haven", "Z1_Missions.Missions.M_ClaptrapRescueNewHaven", 1),
-    MissionData("Circle Of Slaughter: Meat and Greet", "Z1_Missions.Missions.M_SlaughterMeatAndGreet", 1),
-    MissionData("Is T.K. O.K.?", "Z0_Missions.Missions.M_MissingTools", 1),
-    MissionData("Smoke Signals: Investigate Old Haven", "Z1_Missions.Missions.M_OldHaven_Investigate", 1),
-    MissionData("Upsale", "dlc1_missions.SideMissions.M_dlc1_FixJakobsVending", 1),
-    MissionData("Circle of Duty: New Recruit", "dlc3_CircleMissions.MainMissions.M_dlc3_CircleMeet", 1),
-    MissionData("Spa Vs. Spa", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Spa_Vs_Spa", 1),
-    MissionData("It's A Trap... Clap", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Repair_Trap_Clap", 1),
-]
+
+def get_all_missions():
+    return all_missions
