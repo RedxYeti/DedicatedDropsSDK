@@ -66,19 +66,20 @@ class ItemData:
     hint_prefix:HintPrefix
     hint_suffix:HintSuffix
     item_name:str
-    material_type:str = ""
 
 all_items = [
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat2.Pool_Champion_PeaceKeeper_Prof_CommonMan_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 2: Champion / Peace Keeper / Professional / Common Man"),
-    ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat2.Pool_Gunman_Sharpshooter_Warrior_Tank_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
-             "Mat 2: Gunman / Sharpshooter / Warrior / Tank"),
-    ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat2.Pool_Patriot_Gunfighter_Specialist_Badass_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
-             "Mat 2: Patriot/ Gunfighter / Specialist / Badass"),
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat3.Pool_Champion_PeaceKeeper_Prof_CommonMan_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 3: Champion / Peace Keeper / Professional / Common Man"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat2.Pool_Gunman_Sharpshooter_Warrior_Tank_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
+             "Mat 2: Gunman / Sharpshooter / Warrior / Tank"),
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat3.Pool_Gunman_Sharpshooter_Warrior_Tank_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 3: Gunman / Sharpshooter / Warrior / Tank"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat2.Pool_Patriot_Gunfighter_Specialist_Badass_Mat2", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
+             "Mat 2: Patriot / Gunfighter / Specialist / Badass"),
     ItemData("DedicatedDropsRando.Coms.Pools.Loyalty.Mat3.Pool_Patriot_Gunfighter_Specialist_Badass_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 3: Patriot / Gunfighter / Specialist / Badass"),
 
@@ -86,6 +87,41 @@ all_items = [
              "Mat 2: Marine / Truxican / Spectre / Ogre"),
     ItemData("DedicatedDropsRando.Coms.Pools.NonLoyalty.Mat3.Pool_Marine_Truxican_Spectre_Ogre_Mat3", HintPrefix.UNIQUE, HintSuffix.CLASSMOD, 
              "Mat 3: Marine / Truxican / Spectre / Ogre"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Commando_Assassin_Catalyst_Berserker", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Commando / Assassin / Catalyst / Berserker"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_Commando_Assassin_Catalyst_Berserker", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Commando / Assassin / Catalyst / Berserker"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_HeavyGunner_Gunslinger_Defender_BlastMaster", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Heavy Gunner / Gunslinger / Defender / Blast Master"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_HeavyGunner_Gunslinger_Defender_BlastMaster", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Heavy Gunner / Gunslinger / Defender / Blast Master"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Leader_Hunter_Firefly_Bombardier", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Leader / Hunter / Firefly / Bombardier"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_Leader_Hunter_Firefly_Bombardier", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Leader / Hunter / Firefly / Bombardier"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Rifleman_Ranger_Mercenary_Centurion", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Rifleman / Ranger / Mercenary / Centurion"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_Rifleman_Ranger_Mercenary_Centurion", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Rifleman / Ranger / Mercenary / Centurion"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_ShockTrooper_Scavenger_Plaguebearer_Skirmisher", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Shock Trooper / Scavenger / Plaguebearer / Skirmisher"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_ShockTrooper_Scavenger_Plaguebearer_Skirmisher", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Shock Trooper / Scavenger / Plaguebearer / Skirmisher"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_SupportGunner_Sniper_Tempest_Titan", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Support Gunner / Sniper / Tempest / Titan"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat3.Pool_Mat3_SupportGunner_Sniper_Tempest_Titan", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Support Gunner / Sniper / Tempest / Titan"),
+
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Tactician_Survivor_Tormentor_Warmonger", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 2: Tactician / Survivor / Tormentor / Warmonger"),
+    ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Tactician_Survivor_Tormentor_Warmonger", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
+             "Mat 3: Tactician / Survivor / Tormentor / Warmonger"),
 
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_IronClad", HintPrefix.PEARL, HintSuffix.SHIELD, "IronClad"),
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_Omega", HintPrefix.PEARL, HintSuffix.SHIELD, "Omega"),
