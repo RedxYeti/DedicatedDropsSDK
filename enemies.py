@@ -145,7 +145,6 @@ class Enemy:
                     new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
 
                     pool_def = new_pool
-                    print(pool_def)
 
 
             if pool_def:

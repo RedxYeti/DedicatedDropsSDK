@@ -179,8 +179,6 @@ class DedicatedDropsSeed(seed_system.Seed):
                     if enemy_path == loc.path:
                         found_loc = True
                         break
-                if not found_loc:
-                    print(enemy_path)
                 if Enemy.registry[enemy_path].mob_farm:
                     loc_to_print += f"mob = True, "
 
@@ -213,8 +211,6 @@ class DedicatedDropsSeed(seed_system.Seed):
                     if mission.mission_path == loc.path:
                         found_loc = True
                         break
-                if not found_loc:
-                    print(mission)
                 loc_to_print = f'Location("Mission", "{mission.mission_path}", "{mission.mission_name}", "Base Game", '
                 if mission.collectathon:
                     loc_to_print += f"collectathon = True, "
@@ -292,7 +288,6 @@ class DedicatedDropsSeed(seed_system.Seed):
 
 
                 picked_location = all_locations.pop(self.random.randrange(len(all_locations)))
-                print(f"{picked_location} >>> {picked_item.item_name}")
                 RANDOMIZER_DICT[picked_location] = picked_item
                 
 
@@ -327,8 +322,7 @@ class DedicatedDropsSeed(seed_system.Seed):
                     current_mission.ItemRewards = rewards
                 else:
                     rewards[0] = dud_object
-                    current_mission.ItemRewards = rewards  
-                    print(mission.mission_path)
+                    current_mission.ItemRewards = rewards
 
             generate_tracker(self)
 
