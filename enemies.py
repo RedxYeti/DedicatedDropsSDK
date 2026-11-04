@@ -60,8 +60,10 @@ def roll_for_drop(percent_chance:int) -> bool:
 
 def remove_item(inv_manager:UObject,item_name:str) -> None:
     item_in_inv = inv_manager.InventoryChain
+    item_name = item_name.lower()
     while item_in_inv:
-        if item_name in item_in_inv.GetHumanReadableName():
+        print(f"item>> {item_in_inv.GetHumanReadableName().lower()}")
+        if item_name in item_in_inv.GetHumanReadableName().lower():
             inv_manager.RemoveFromInventory(item_in_inv)
             break
         item_in_inv = item_in_inv.Inventory
@@ -116,44 +118,45 @@ class Enemy:
         if get_randomizer_value() and get_loot_rando():
             randomizer_dict = get_randomizer_dict()
             dropped = False
-            if randomizer_dict[self.balance_state] == "Nothing":
-                pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
-                pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
-                dropped = True
-            else:
-                if roll_for_drop(self.drop_chance):
-                    path = randomizer_dict[self.balance_state].item_path
-                    load_package(path)
-                    pool_def = find_object("ItemPoolDefinition", path)
+            for i in range(self.num_drops):
+                if randomizer_dict[self.balance_state] == "Nothing":
+                    pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
+                    pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
                     dropped = True
                 else:
-                    vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
-                    inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
-                    item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
-                    new_pool = construct_object(vanilla_pool_def.Class, self.pawn, template_obj=vanilla_pool_def)
-                    new_inv_bal = construct_object(inv_bal.Class, self.pawn, template_obj=inv_bal)
-                    new_item_def = construct_object(item_def.Class, self.pawn, template_obj=item_def)
-                    new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
-                    new_inv_bal.InventoryDefinition = new_item_def
-                    new_item_def.ItemName = self.pawn_name
-                    new_item = randomizer_dict[self.balance_state]
-                    if oidHintType.value:
-                        hint_desc = randomizer_dict[self.balance_state].item_name
+                    if roll_for_drop(self.drop_chance):
+                        path = randomizer_dict[self.balance_state].item_path
+                        load_package(path)
+                        pool_def = find_object("ItemPoolDefinition", path)
+                        dropped = True
                     else:
-                        hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
-                    new_item_def.CustomPresentations[0].Description = hint_desc
-                    new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
+                        vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
+                        inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
+                        item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
+                        new_pool = construct_object(vanilla_pool_def.Class, self.pawn, template_obj=vanilla_pool_def)
+                        new_inv_bal = construct_object(inv_bal.Class, self.pawn, template_obj=inv_bal)
+                        new_item_def = construct_object(item_def.Class, self.pawn, template_obj=item_def)
+                        new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
+                        new_inv_bal.InventoryDefinition = new_item_def
+                        new_item_def.ItemName = self.pawn_name
+                        new_item = randomizer_dict[self.balance_state]
+                        if oidHintType.value:
+                            hint_desc = randomizer_dict[self.balance_state].item_name
+                        else:
+                            hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
+                        new_item_def.CustomPresentations[0].Description = hint_desc
+                        new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
 
-                    pool_def = new_pool
+                        pool_def = new_pool
 
 
-            if pool_def:
-                awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
-                spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
-                if self.balance_state not in locational_drops.keys():
-                    spawned_item.GiveTo(self.pawn, False)
-                else:
-                    spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
+                if pool_def:
+                    awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
+                    spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
+                    if self.balance_state not in locational_drops.keys():
+                        spawned_item.GiveTo(self.pawn, False)
+                    else:
+                        spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
 
             update_tracker(get_location(self.balance_state), dropped)
             return
@@ -615,7 +618,6 @@ class Rakkinishu(Enemy):
     drop_chance = MEDIUM_LOW
 
     def on_enemy_death(self):
-        remove_item(self.pawn.InvManager, "Cracked Sash")
         remove_item(self.pawn.InvManager, "The Sentinel")
         if get_randomizer_value():
             if roll_for_drop(MEDIUM):
@@ -1319,6 +1321,16 @@ class BadassLanceAssassin(Enemy):
     def on_enemy_death(self):
         return super().on_enemy_death()
 
+#class BadassLanceAssassin(Enemy):
+#    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Elite_Badass'
+#    pawn_name = 'Badass Desperado'
+#    drop_chance = BADASS_MOB_FARM
+#    mob_farm = True
+#    num_drops = 2
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+
 
 #class Defiler(Enemy):
 #    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_SpitZombie'
@@ -1448,6 +1460,15 @@ class Drifter(Enemy):
 
     def on_enemy_death(self):
         return super().on_enemy_death()
+
+#class BadassDrifter(Enemy):
+#    balance_state = 'dlc3_gd_balance_enemies.Drifters.Pawn_Balance_BadassDrifter'
+#    pawn_name = 'Badass Drifter'
+#    drop_chance = BADASS_MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
 
 
 class Devastator(Enemy):

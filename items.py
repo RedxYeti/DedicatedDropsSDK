@@ -123,7 +123,7 @@ all_items = [
     ItemData("DedicatedDropsRando.Coms.Pools.Common.Mat2.Pool_Mat2_Tactician_Survivor_Tormentor_Warmonger", HintPrefix.COMMON, HintSuffix.CLASSMOD, 
              "Mat 3: Tactician / Survivor / Tormentor / Warmonger"),
 
-    ItemData("DedicatedDropsGear.Shields.Pools.Pool_IronClad", HintPrefix.PEARL, HintSuffix.SHIELD, "IronClad"),
+    ItemData("DedicatedDropsGear.Shields.Pools.Pool_IronClad", HintPrefix.PEARL, HintSuffix.SHIELD, "Ironclad"),
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_Omega", HintPrefix.PEARL, HintSuffix.SHIELD, "Omega"),
     ItemData("DedicatedDropsGear.Shields.Pools.Pool_Rose", HintPrefix.PEARL, HintSuffix.SHIELD, "Rose"),
     ItemData("DedicatedDropsPools.CustomPools.Bleeder_Nailer", HintPrefix.UNIQUE, HintSuffix.WEAPON, "Nailer"),
@@ -138,7 +138,7 @@ all_items = [
     ItemData("DedicatedDropsPools.CustomPools.SkagZilla_ElephantGun", HintPrefix.UNIQUE, HintSuffix.WEAPON, "ElephantGun"),
     ItemData("DedicatedDropsWeapons.Pools.Repeaters.Pool_Hornet_TheDove", HintPrefix.HYBRID, HintSuffix.WEAPON, "The Dove/Hornet"),
     ItemData("DedicatedDropsPools.CustomPools.Weapons_Unique_MotorHead", HintPrefix.UNIQUE, HintSuffix.WEAPON, "Chopper"),
-    ItemData("DedicatedDropsRando.Shields.ItemPool.Pool_CrackedSash", HintPrefix.UNIQUE, HintSuffix.ITEM, "CrackedSash"),
+    ItemData("DedicatedDropsRando.Shields.ItemPool.Pool_CrackedSash", HintPrefix.UNIQUE, HintSuffix.ITEM, "Cracked Sash"),
     ItemData("DedicatedDropsWeapons.Pools.AShotgun.Pool_Butcher", HintPrefix.LEGENDARY, HintSuffix.SHOTGUN, "Butcher"),
     ItemData("DedicatedDropsWeapons.Pools.AShotgun.Pool_CruxCorro", HintPrefix.LEGENDARY, HintSuffix.SHOTGUN, "Crux (Corrosive)"),
     ItemData("DedicatedDropsWeapons.Pools.AShotgun.Pool_CruxExplo", HintPrefix.LEGENDARY, HintSuffix.SHOTGUN, "Crux (Explosive)"),

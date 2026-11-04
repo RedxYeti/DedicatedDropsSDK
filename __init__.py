@@ -34,7 +34,7 @@ def DD_PostCommitMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundF
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
 def FinalizedMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
     map_name = args.NextMapName
-    #print(map_name)
+    print(map_name)
     map_class = Map.registry.get(map_name)
     if map_class:
         map_class().on_map_loaded()
@@ -164,7 +164,7 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
                 num_drops = get_num_drops(mission_path) - 1
                 if num_drops > 0:
                     game_stage = mission.GetGameStage()
-                    awesome_level = mission.GetAwesomeLevel()
+                    awesome_level = mission.GetAwesomeLevel() * oidALSlider.value
                     if randomizer_dict[mission_path].hint_suffix == "Class Mod":
                         item_reward = mission.GetItemRewardForPlayer(pc)
                     else:

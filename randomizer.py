@@ -76,15 +76,6 @@ oidCraw = seed_system.BoolSeedOption(
 )
 
 
-oidHintType = seed_system.BoolSeedOption(
-    "Hint Type",
-    False,
-    "Spoiler",
-    "Vague",
-    description="Choose if item hints show item names or just descriptions."
-)
-
-
 oidFreebies = seed_system.BoolSeedOption(
     "Freebies",
     False,
@@ -329,8 +320,12 @@ class DedicatedDropsSeed(seed_system.Seed):
 all_clappy = [
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_SafeHouse',
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_Cave',
-    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_RepairKit_TrashCave',
+    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_NewHaven',
+    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_TrashCave',
     'Z1_MissionData.MissionObjects.Zone1_ClapTrap_Scrapyard',
+    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_Canyon',
+    'Z1_MissionData.MissionObjects.Zone1_ClapTrap_TrashCoast',
+    'Z2_MissionData.MissionObjects.Zone2_ClapTrap_Sanctuary',
 ]
 
 def fix_claptrap_io():
@@ -340,6 +335,11 @@ def fix_claptrap_io():
         clappy_def.MissionReactions.MissionStatusBehaviorSets = ("Enabled", "Enabled", "Enabled", "Enabled")
         clappy_def.CollisionType = 4
         clappy_def.ObjectFlags |= 0x4000
+
+    tenanus_repairkit = find_object("InteractiveObjectDefinition", "Z1_MissionData.MissionObjects.Zone1_ClapTrap_RepairKit_TrashCave")
+    tenanus_repairkit.MissionReactions.MissionStatusBehaviorSets = ("Off", "Activated", "Used", "Used")
+    tenanus_repairkit.ObjectFlags |= 0x4000
+
 
 
 def add_tracker_missions():
@@ -355,6 +355,17 @@ def fix_drop_pools():
     if len(turret.OnDeath1) >= 4 and turret.OnDeath1[3].Class.Name == "Behavior_SpawnItems" and len(turret.OnDeath1[3].ItemPoolList) > 1:
         turret.OnDeath1[3].ItemPoolList = [turret.OnDeath1[3].ItemPoolList[1]]
     turret.ObjectFlags |= 0x4000
+
+    load_package("gd_Balance_Enemies_Creatures")
+    ai_def = find_object("AIPawnBalanceDefinition", "gd_Balance_Enemies_Creatures.Rakk.Pawn_Balance_Rakk_Rakkinishu")
+    for item in ai_def.DefaultItemPoolList:
+        if item.ItemPool._path_name() == 'gd_itempools.BOSSPools.Pool_Rakkinishu_Shield':
+            item.ItemPool.BalancedItems[0].Probability.BaseValueConstant = 0
+            item.ItemPool.BalancedItems[0].Probability.BaseValueScaleConstant = 0
+            item.ItemPool.BalancedItems[0].Probability.InitializationDefinition = None
+            item.ItemPool.ObjectFlags |= 0x4000
+            break
+
 
 def get_randomizer_value() -> bool:
     return oidRandomizer.value
@@ -373,8 +384,14 @@ def get_randomizer_dict():
 
 #todo
 #make specific package load function
-#remove 100% drop coms
+#remove 100% drops/ wee wee/spectre
 #fix tetanus warrens claptrap
+#make manufacturer prefixs for weapons
+#s&s hints
+#make more pools to replace vanilla drops
+#middle of nowhere 2nd checkout
+#reenable treasuremap for xmarks spot
+#reenable tks foot
 
 def generate_tracker(self:seed_system.Seed) -> str:
     seeds_file = SETTINGS_DIR / "DedicatedDropsSDK"
@@ -428,7 +445,9 @@ def update_tracker(location: Location, drop: bool) -> None:
     #if options.HintDisplay.CurrentValue == "None" and not drop:
     #    return
 
-    log_item = bool(drop or oidHintType.value)
+    from .enemies import oidHintType
+    log_item = drop or oidHintType.value
+    
 
     none_log = f"{location.type}: {location.name}\n"
     

@@ -127,6 +127,16 @@ class NewHaven(Map):
                 apply_behavior = find_object("Object", "scrap_newhaven_p.TheWorld:PersistentLevel.Main_Sequence.Refugee.SeqAct_ApplyBehavior_1")
                 journal.OutputLinks[3].Links = [make_new_link(apply_behavior)]
 
+    def on_map_loaded_post(self):
+        if get_randomizer_value() and get_loot_rando():
+            clappy = find_object('WillowAIPawn', 'scrap_newhaven_p.TheWorld:PersistentLevel.WillowAIPawn_3')
+            io = find_object('WillowInteractiveObject', 'scrap_newhaven_p.TheWorld:PersistentLevel.WillowInteractiveObject_228')
+            waypoint = find_object('WillowWaypoint' , 'scrap_newhaven_p.TheWorld:PersistentLevel.WillowWaypoint_7')
+
+            io.WorldBodyAttachTo(clappy)
+            waypoint.WorldBodyAttachTo(clappy)
+
+
 
 class TetanusWarrens(Map):
     name = "Scrap_TrashCave_P"
@@ -145,7 +155,7 @@ class TetanusWarrens(Map):
 
 
 class CrazyEarls(Map):
-    name = "Scrap_Scrapyard_P"
+    name = "Scrap_Scrapyard_P"       
 
     def on_map_loaded_post(self):
         clappy = find_object('WillowAIPawn', 'Scrap_Scrapyard_P.TheWorld:PersistentLevel.WillowAIPawn_3')
@@ -162,6 +172,30 @@ class RustCommonsEast(Map):
     def on_map_loaded(self):
         jaynis_den = find_object('PopulationOpportunityDen','Trash_Aquaduct.TheWorld:PersistentLevel.PopulationOpportunityDen_8')
         jaynis_den.Aspect.MissionReactions.MissionStatusOpportunityReaction = (1,0,1,0)
+
+
+class KromsCanyon(Map):
+    name = "Scrap_Canyon_P"
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'Scrap_Canyon_P.TheWorld:PersistentLevel.WillowAIPawn_34')
+        io = find_object('WillowInteractiveObject', 'Scrap_Canyon_P.TheWorld:PersistentLevel.WillowInteractiveObject_216')
+        waypoint = find_object('WillowWaypoint' , 'Scrap_Canyon_P.TheWorld:PersistentLevel.WillowWaypoint_4')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
+
+class TrashCoast(Map):
+    name = "Scrap_TrashCoast_P"
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'Scrap_TrashCoast_P.TheWorld:PersistentLevel.WillowAIPawn_3')
+        io = find_object('WillowInteractiveObject', 'Scrap_TrashCoast_P.TheWorld:PersistentLevel.WillowInteractiveObject_34')
+        waypoint = find_object('WillowWaypoint' , 'Scrap_TrashCoast_P.TheWorld:PersistentLevel.WillowWaypoint_34')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
 
 
 class SaltFlats(Map):
@@ -184,6 +218,15 @@ class SaltFlats(Map):
         
         elevator_up_matinee.PlayRate = play_speed
         elevator_down_matinee.PlayRate = play_speed
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'Interlude_2_DiggerCamp.TheWorld:PersistentLevel.WillowAIPawn_80')
+        io = find_object('WillowInteractiveObject', 'Interlude_2_DiggerCamp.TheWorld:PersistentLevel.WillowInteractiveObject_34')
+        waypoint = find_object('WillowWaypoint' , 'Interlude_2_DiggerCamp.TheWorld:PersistentLevel.WillowWaypoint_34')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
 
 
 class TheBackdoor(Map):
