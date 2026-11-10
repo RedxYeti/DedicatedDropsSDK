@@ -2,33 +2,17 @@ from typing import Any
 import os
 
 from mods_base import hook, build_mod, keybind, get_pc, BoolOption, ButtonOption, MODS_DIR, NestedOption, ENGINE, command
-from unrealsdk import find_object, find_class, find_all, load_package
+from unrealsdk import find_object, find_class, find_all, load_package, make_struct
 from unrealsdk.hooks import Type, Block, add_hook, prevent_hooking_direct_calls
-from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct,notify_changes
+
+from ui_utils import OptionBox, OptionBoxButton
 
 from .maps import Map, get_mission_status
 from .enemies import Enemy, oidALSlider, oidHintType
-from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker
+from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
 from .locations import get_location
-
-@hook("WillowGame.WillowPickup:EnableRagdollCollision", Type.PRE)
-def DD_EnableRagdollCollision(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
-    obj.CollisionComponent.SetRBCollidesWithChannel(1, False)
-    obj.CollisionComponent.SetRBCollidesWithChannel(2, False)
-    obj.CollisionComponent.SetRBCollidesWithChannel(16, False)
-    obj.CollisionType = 6
-    return Block
-
-
-@hook("WillowGame.WillowGameInfo:PostCommitMapChange", Type.POST)
-def DD_PostCommitMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
-    map_name = ENGINE.GetCurrentWorldInfo().GetMapName()
-
-    map_class = Map.registry.get(map_name)
-    if map_class:
-        map_class().on_map_loaded_post()
-        
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -51,6 +35,28 @@ def FinalizedMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunct
                 teleporter = find_object('TeleporterDestination',midway_points[map_name]["teleporter"])
                 teleporter.ExitPoints = [find_object('Note', note) for note in midway_points[map_name]["notes"]]
 
+    if oidAlwaysOnLevel.value:
+        level = get_pc().Pawn.GetExpLevel()
+        for game_balance in find_all("GameBalanceDefinition"):
+            for region in game_balance.BalanceByRegion:
+                region.DefaultGameStage.BaseValueConstant = level
+                region.DefaultGameStage.BaseValueAttribute = None
+                region.DefaultGameStage.InitializationDefinition = None
+                region.DefaultGameStage.BaseValueScaleConstant = 1
+                for mission in region.MissionOverrides:
+                    mission.Gamestage.BaseValueConstant = level
+                    mission.Gamestage.BaseValueAttribute = None
+                    mission.Gamestage.InitializationDefinition = None
+                    mission.Gamestage.BaseValueScaleConstant = 1
+
+            
+@hook("WillowGame.WillowGameInfo:PostCommitMapChange", Type.POST)
+def DD_PostCommitMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    map_name = ENGINE.GetCurrentWorldInfo().GetMapName()
+    map_class = Map.registry.get(map_name)
+    if map_class:
+        map_class().on_map_loaded_post()
+        
 
 @hook("WillowGame.WillowVehicle:Died", Type.PRE)
 def AnyVehicleDied(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> None:
@@ -106,9 +112,18 @@ def DD_extChoiceConfirmed(obj: UObject, args: WrappedStruct, ret: Any, func: Bou
                 pt = pc.GetCurrentPlaythrough()
                 has_mission, index = pc.PlayerHasMission(mission)
                 if has_mission:
-                    for objective in pc.MissionPlaythroughData[pt].MissionList[index].Objectives:
-                        objective.CurrentAmount = 0 
-                    pc.MissionPlaythroughData[pt].MissionList.pop(index)
+                    for i in range(len(mission.Objectives)):
+                        objective = make_struct("MissionObjectiveStatus", StatId=mission.Objectives[i].StatId, CurrentAmount=0)
+                        pc.MissionPlaythroughData[pt].MissionList[index].Objectives.append(objective)
+
+                    pc.SetMissionStatus(index, 1)
+                    pc.SetActiveMission(mission)
+                    
+                    if pc.WorldInfo.NetMode != 3:
+                        mission_tracker = pc.WorldInfo.Game.MissionTracker
+                        mission_tracker.RemoveMission(mission)
+                        mission_tracker.AddMission(mission)
+                        mission_tracker.NotifyMissionObservers(mission, 1)
 
 
 
@@ -131,6 +146,15 @@ def DD_GetMissionEligibility(obj: UObject, args: WrappedStruct, ret: Any, func: 
 def DD_GetExperienceReward(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any: 
     if oidDisableSideQuestXP.value and obj._path_name() in get_randomizer_dict().keys():
         return Block, 0
+
+
+@command("toggle_sidequest_xp")
+def toggle_sidequest_xp(*_):
+    oidDisableSideQuestXP.value = not oidDisableSideQuestXP.value
+    message = "Disabled" if oidDisableSideQuestXP.value else "Enabled"
+    print(f"[DedicatedDropsSDK] Sidequest XP {message}")
+    dedicated_drops.save_settings()
+
 
 
 @hook("WillowGame.MissionTracker:GrantMissionRewards", Type.POST)
@@ -174,7 +198,7 @@ def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: Bo
                         inv = spawn_mission_reward(item_reward, game_stage, pc, awesome_level)
                         inv.GiveTo(pawn, False)
                         pc.CloneMissionReward(inv) 
-
+    
 
 @hook("Engine.Inventory:GiveTo", Type.PRE)
 def DD_GiveTo(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
@@ -206,7 +230,7 @@ def DD_PickupSomething(obj: UObject, args: WrappedStruct, ret: Any, func: BoundF
         current_pickup.Behavior_Destroy()
         return Block
 
-  
+
 reload_bind_hit = False
 dlc4_maps = {
     'DLC4_Arid_Badlands_p': ['DLC4_Arid_Badlands_p.TheWorld:PersistentLevel.Main_Sequence.SeqVar_Int_1', 60],
@@ -268,17 +292,30 @@ def reload_map():
     pc.openl(current_map)
 
 
-def xp_gain_toggled(option, new_value):
-    value = 0 if new_value else 1
-    get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {value}")
 
-@command("togglexp")
-def toggle_xp(*_):
-    value = oidBlockXPGain.value
+ExperienceResourcePool = find_class("ExperienceResourcePool").ClassDefaultObject
+def xp_gain_toggled(option, new_value):
+    set_xp_gain(new_value)
+    message = "Disabled" if new_value else "Enabled"
+    print(f"[DedicatedDropsSDK] Combat XP {message}")
+
+
+@command("toggle_combat_xp")
+def toggle_combat_xp(*_):
+    value = not bool(ExperienceResourcePool.ExpAllPointsScale)
     value = not value
-    get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {value}")
-    oidBlockXPGain.value = value
-    dedicated_drops.save_settings()
+    set_xp_gain(value)
+
+
+def set_xp_gain(new_value):
+    xp_gain = 1 if new_value else 0
+    get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {xp_gain}")
+
+    try:
+        oidBlockXPGain.value = new_value
+        dedicated_drops.save_settings()
+    except:
+        pass
 
 
 def open_drop_chances(option):
@@ -287,7 +324,13 @@ def open_drop_chances(option):
     if os.path.exists(full_path):
         os.startfile(full_path)
 
-
+oidAlwaysOnLevel = BoolOption(
+    "Always On Level",
+    False,
+    "On",
+    "Off",
+    description="Force Enemies and Missions to be always on level with you."
+)
 
 oidDropChances = ButtonOption(
     "Open Drops",
@@ -320,6 +363,51 @@ oidDisableSideQuestXP = BoolOption(
     description="Disables Repeatable Sidequest XP for Loot Rando."
 )
 
+
+def fill_spoilers(option, button):
+    if option.title == "Fill in Spoilers" and button.name == "Fill in Spoilers":
+        populate_spoilers()
+    elif option.title == "Fill in Hints" and button.name == "Fill in Hints":
+        populate_hints()
+
+
+def show_box(option):
+    if option.identifier == "Fill in Spoilers":
+        oidSpoilerFillBox.show()
+    else:
+        oidHintFillBox.show()
+
+
+oidSpoilerFillBox = OptionBox(
+    title="Fill in Spoilers",
+    message="Warning: You are about to fill in your tracker with the item name for every drop.\nContinue?",
+    buttons=[OptionBoxButton("Fill in Spoilers"), OptionBoxButton("Cancel")],
+    on_select=fill_spoilers
+)
+
+oidHintFillBox = OptionBox(
+    title="Fill in Hints",
+    message="Warning: You are about to fill in your tracker with the hint for every drop.\nContinue?",
+    buttons=[OptionBoxButton("Fill in Hints"), OptionBoxButton("Cancel")],
+    on_select=fill_spoilers
+)
+
+oidSpoilerButton = ButtonOption(
+    "Fill in Spoilers",
+    on_press=show_box
+)
+
+oidHintButton = ButtonOption(
+    "Fill in Hints",
+    on_press=show_box
+)
+
+
+oidSpoilerNest = NestedOption(
+    "Current Tracker Options",
+    [oidHintButton, oidSpoilerButton]
+)
+
 main_seed_options = NestedOption(
     "Seed Options",
     children=[
@@ -332,18 +420,30 @@ main_seed_options = NestedOption(
 seed_options = [oidRandomizer,
                 oidHintType,
                 oidDisableSideQuestXP,
-                main_seed_options
+                oidSpoilerNest,
+                main_seed_options,
 ]
 
 oidRandomizerNest = NestedOption(
     "Random Mode",
     children=seed_options,
 )
-main_options = [oidDropChances, oidALSlider, oidBlockXPGain, oidOasis, oidRandomizerNest]
+main_options = [oidDropChances, oidALSlider, oidBlockXPGain, oidAlwaysOnLevel, oidOasis, oidRandomizerNest]
+
+def mod_enabled():
+
+    DedicatedDropsSeed.enable_seed()
+
+    for manufacturer in find_all("ManufacturerDefinition"):
+        if len(manufacturer.Grades) == 6:
+            grades = [grade for grade in manufacturer.Grades]
+            for grade in grades:
+                manufacturer.Grades.append(grade)
+    
 
 
 dedicated_drops = build_mod(options=main_options,
-           on_enable=DedicatedDropsSeed.enable_seed,
+           on_enable=mod_enabled,
            on_disable=DedicatedDropsSeed.disable_seed)
 
 

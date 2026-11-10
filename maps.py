@@ -1,5 +1,5 @@
 from mods_base import get_pc
-from unrealsdk import find_object, make_struct
+from unrealsdk import find_object, make_struct, load_package
 from unrealsdk.unreal import UObject, WrappedStruct
 
 from .randomizer import get_randomizer_value, get_loot_rando
@@ -102,7 +102,7 @@ class SledgesSafehouse(Map):
     def on_map_loaded_post(self):
         io = find_object("WillowInteractiveObject", 'Arid_Bunker_P.TheWorld:PersistentLevel.WillowInteractiveObject_10')
         clappy = find_object("WillowAIPawn", 'Arid_Bunker_P.TheWorld:PersistentLevel.WillowAIPawn_3')
-        waypoint = find_object('WillowWaypoint', 'W_Arid_Bunker_P.TheWorld:PersistentLevel.WillowWaypoint_2')
+        waypoint = find_object('WillowWaypoint', 'Arid_Bunker_P.TheWorld:PersistentLevel.WillowWaypoint_2')
 
         waypoint.WorldBodyAttachTo(clappy)
         io.WorldBodyAttachTo(clappy)
@@ -173,6 +173,11 @@ class RustCommonsEast(Map):
         jaynis_den = find_object('PopulationOpportunityDen','Trash_Aquaduct.TheWorld:PersistentLevel.PopulationOpportunityDen_8')
         jaynis_den.Aspect.MissionReactions.MissionStatusOpportunityReaction = (1,0,1,0)
 
+        load_package("DedicatedDropsRando")
+        bounty_board_io = find_object("InteractiveObjectDefinition","DedicatedDropsRando.MissionDirectors.Zone1_BrokenBountyBoard")
+        bounty_board = find_object('WillowInteractiveObject', 'Trash_P.TheWorld:PersistentLevel.WillowInteractiveObject_6')
+        bounty_board.InteractiveObjectDefinition = bounty_board_io
+
 
 class KromsCanyon(Map):
     name = "Scrap_Canyon_P"
@@ -196,6 +201,20 @@ class TrashCoast(Map):
 
         io.WorldBodyAttachTo(clappy)
         waypoint.WorldBodyAttachTo(clappy)
+
+
+class OldHaven(Map):
+    name = "Scrap_OldHaven_P"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            treasure_mission = find_object('Object','Scrap_OldHaven_P.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_1')
+            treasure_door = find_object('Object', 'Scrap_OldHaven_P.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Interp_1')
+            treasure_mission.OutputLinks[3].Links.append(make_new_link(treasure_door))
+
+            dead_bandits = find_object('Object','Scrap_OldHaven_P.TheWorld:PersistentLevel.Main_Sequence.Dumpster.WillowSeqEvent_MissionStatusChanged_4')
+            behavior = find_object('Object', 'Scrap_OldHaven_P.TheWorld:PersistentLevel.Main_Sequence.Dumpster.SeqAct_ApplyBehavior_1')
+            dead_bandits.OutputLinks[3].Links = [make_new_link(behavior)]
 
 
 class SaltFlats(Map):
@@ -283,19 +302,65 @@ class Underdome(Map):
         if get_randomizer_value() and get_loot_rando():
             bounty_board = find_object('WillowInteractiveObject','dlc2_lobby_p.TheWorld:PersistentLevel.WillowInteractiveObject_34')
             hellburb = make_struct("MissionDirectorData", 
-                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_HellBurb"),
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_HellBurb"),
                                    bBeginsMission=True,
                                    bEndsMission=True)
             gully = make_struct("MissionDirectorData", 
-                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Gully"),
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Gully"),
                                    bBeginsMission=True,
                                    bEndsMission=True)
             angelic = make_struct("MissionDirectorData",
-                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.M_Angelic"),
+                                   MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Angelic"),
                                    bBeginsMission=True,
                                    bEndsMission=True)
 
             bounty_board.MissionDirectives = [hellburb,gully,angelic]
+
+            load_package("DedicatedDropsRando")
+            hellburb_io = find_object("InteractiveObjectDefinition", "DedicatedDropsRando.MapChangers.Underdome_MapChanger_Hellburb")
+            hellburb_mapchanger = find_object('WillowInteractiveObject', 'dlc2_lobby_p.TheWorld:PersistentLevel.WillowInteractiveObject_5')
+            hellburb_mapchanger.InteractiveObjectDefinition = hellburb_io
+
+            gully_io = find_object("InteractiveObjectDefinition", "DedicatedDropsRando.MapChangers.Underdome_MapChanger_Gully")
+            gully_mapchanger = find_object('WillowInteractiveObject', 'dlc2_lobby_p.TheWorld:PersistentLevel.WillowInteractiveObject_7')
+            gully_mapchanger.InteractiveObjectDefinition = gully_io
+            
+            angelic_io = find_object("InteractiveObjectDefinition", "DedicatedDropsRando.MapChangers.Underdome_MapChanger_Angelic")
+            angelic_mapchanger = find_object('WillowInteractiveObject', 'dlc2_lobby_p.TheWorld:PersistentLevel.WillowInteractiveObject_6')
+            angelic_mapchanger.InteractiveObjectDefinition = angelic_io
+
+            clear_areas = find_object("Object", "dlc2_lobby_p.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_0")
+            clear_areas.OutputLinks[0].Links = []
+
+
+class Hellburbia(Map):
+    name = "dlc2_hellburb_p"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            mission_behavior = find_object("Object", "dlc2_hellburb_p.TheWorld:PersistentLevel.Main_Sequence.FightStructure.SeqAct_ApplyBehavior_3")
+            mission_behavior.Behaviors[0].MissionDefinition = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_HellBurb")
+            mission_behavior.Behaviors[0].ObjectiveIndex = 0
+
+
+class AngelicRuins(Map):
+    name = "dlc2_ruins_p"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            mission_behavior = find_object("Object", "dlc2_ruins_p.TheWorld:PersistentLevel.Main_Sequence.FightStructure.SeqAct_ApplyBehavior_3")
+            mission_behavior.Behaviors[0].MissionDefinition = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Angelic")
+            mission_behavior.Behaviors[0].ObjectiveIndex = 0
+
+
+class TheGully(Map):
+    name = "dlc2_Gully_p"
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            mission_behavior = find_object("Object", "dlc2_Gully_p.TheWorld:PersistentLevel.Main_Sequence.FightStructure.SeqAct_ApplyBehavior_1")
+            mission_behavior.Behaviors[0].MissionDefinition = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Gully")
+            mission_behavior.Behaviors[0].ObjectiveIndex = 0
 
 
 class TBoneJunction(Map):
@@ -305,6 +370,24 @@ class TBoneJunction(Map):
         assassin_mission_kismet =  find_object("Object", "dlc3_HUB_Dynamic.TheWorld:PersistentLevel.Main_Sequence.Assassins.WillowSeqEvent_MissionStatusChanged_0")
         assassin_matinee =  find_object("Object", "dlc3_HUB_Dynamic.TheWorld:PersistentLevel.Main_Sequence.Assassins.SeqAct_Interp_0")
         assassin_mission_kismet.OutputLinks[3].Links = [make_new_link(assassin_matinee)]
+
+        if get_randomizer_value() and get_loot_rando():
+            if get_mission_status("dlc3_SideMissions.SideMissions.M_dlc3_Hitman") == 4:
+                athena = find_object('WillowInteractiveNPC','dlc3_HUB_Dynamic.TheWorld:PersistentLevel.WillowInteractiveNPC_1')
+                wanted_dead = find_object("MissionDefinition", "dlc3_SideMissions.SideMissions.M_dlc3_Hitman")
+                already_added = False
+                for mission in athena.MissionDirectives:
+                    if mission.MissionDefinition == wanted_dead:
+                        already_added = True
+                        break
+                if not already_added:
+                    wanted_dead_directive = make_struct("MissionDirectorData",
+                                    MissionDefinition=wanted_dead,
+                                    bBeginsMission=True,
+                                    bEndsMission=False)
+
+                    athena.MissionDirectives.append(wanted_dead_directive)
+    
 
 
 class TheRidgeway(Map):

@@ -113,8 +113,6 @@ class Enemy:
         load_package('DedicatedDropsGear')
         load_package('DedicatedDropsPools')
         load_package('DedicatedDropsRando')
-        #load_package('gd_itempools_custom')
-        #load_package('dlc3_gd_itempools')
         if get_randomizer_value() and get_loot_rando():
             randomizer_dict = get_randomizer_dict()
             dropped = False
@@ -183,7 +181,7 @@ class NineToes(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'The Clipper')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_NineToes')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_NineToes')
 
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Troll')
@@ -223,7 +221,7 @@ class BoneHead(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'Bone Shredder')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_BoneHead')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BoneHead')
 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, 'Bone Shredder')
@@ -256,7 +254,7 @@ class Sledge(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Sledge's Shotgun")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_Sledge')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Sledge')
 
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Striker')
@@ -284,7 +282,7 @@ class Krom(Enemy):
     def on_enemy_death(self):
         if get_randomizer_value():
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_Krom')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Krom')
 
         if roll_for_drop(25):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Unforgiven')
@@ -300,7 +298,7 @@ class JaynisKobb(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'The Meat Grinder')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_JaynisKobb')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_JaynisKobb')
 
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.LMG.Pool_Bastard')
@@ -316,7 +314,7 @@ class TaylorKobb(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'The Roaster')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_TaylorKobb')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_TaylorKobb')
 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, 'The Roaster')
@@ -377,7 +375,7 @@ class BaronFlynt(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'Boom Stick')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_BaronFlynt')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BaronFlynt')
 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, 'Boom Stick')
@@ -396,7 +394,7 @@ class MasterMcCloud(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Cannon")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_MasterMcCloud')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_MasterMcCloud')
 
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon')
@@ -558,7 +556,7 @@ class KingWeeWee(Enemy):
             if roll_for_drop(MEDIUM):
                 self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools.CustomPools.KingWeeWee_Shield')
+                self.items_to_drop.append('DedicatedDropsRando.Shields.ItemPool.Unique.KingWeeWee_Shield')
         else:
             self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
 
@@ -578,7 +576,7 @@ class Reaver(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Reaver's Edge")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_Reaver')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Reaver')
 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, "Reaver's Edge")
@@ -641,7 +639,7 @@ class OneEyedJack(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Madjack")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_OneEyedJack')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_OneEyedJack')
 
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler')
@@ -891,7 +889,7 @@ class Knoxx(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Knoxx's Gold")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Knox')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Knox')
 
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol')
@@ -943,7 +941,7 @@ class Chaz(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'Bone Shredder')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('gd_itempools_custom.CustomWeapons.Weapons_BoneHead')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BoneHead')
                 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, 'Bone Shredder')
@@ -963,7 +961,7 @@ class Kyros(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, "Kyros' Power")
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Kyros')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Kyros')
 
         if roll_for_drop(VERY_LOW):
             remove_item(self.pawn.InvManager, "Kyros' Power")
@@ -982,7 +980,7 @@ class Typhon(Enemy):
         if get_randomizer_value():
             remove_item(self.pawn.InvManager, 'Typhoon')
             if roll_for_drop(MEDIUM):
-                self.items_to_drop.append('dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Typhon')
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Typhon')
 
         if roll_for_drop(MEDIUM):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.MP.Pool_Vengeance')
@@ -1321,7 +1319,7 @@ class BadassLanceAssassin(Enemy):
     def on_enemy_death(self):
         return super().on_enemy_death()
 
-#class BadassLanceAssassin(Enemy):
+#class BadassDesperado(Enemy):
 #    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Elite_Badass'
 #    pawn_name = 'Badass Desperado'
 #    drop_chance = BADASS_MOB_FARM
@@ -1332,60 +1330,31 @@ class BadassLanceAssassin(Enemy):
 #        return super().on_enemy_death()
 
 
-#class Defiler(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_SpitZombie'
-#    pawn_name = 'Defiler'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
-#
-#
-#class PsychoZombie(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_PsychoZombie'
-#    pawn_name = 'Psycho Zombie'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
-#
-#    
-#class MidgetPsychoZombie(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_MidgetZombie'
-#    pawn_name = 'Midget Psycho Zombie'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
-#    
-#    
-#class SuicideZombie(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.Zombies.Pawn_Balance_SuicideZombie'
-#    pawn_name = 'Suicide Zombie'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()  
-#    
-#    
-#class WereSkag(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.WereSkag.Pawn_Balance_WereSkag'
-#    pawn_name = 'Were Skag'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()    
-#
-#    
-#class BadassTankenstein(Enemy):
-#    balance_state = 'dlc1_gd_balance_enemies.Franken.Pawn_Balance_FrankenBadass'
-#    pawn_name = 'Badass Tankenstein'
+#class BadassBruiser(Enemy):
+#    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Heavy_Badass'
+#    pawn_name = 'Badass Bruiser'
 #    drop_chance = BADASS_MOB_FARM
+#    mob_farm = True
+#    num_drops = 2
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+
+
+#class DFaultBandit(Enemy):
+#    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Grunt_dfault'
+#    pawn_name = 'DFault Bandit'
+#    drop_chance = MOB_FARM
+#    mob_farm = True
+#
+#    def on_enemy_death(self):
+#        return super().on_enemy_death()
+#
+#
+#class DFaultPsycho(Enemy):
+#    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Psycho_DFault'
+#    pawn_name = 'DFault Psycho'
+#    drop_chance = MOB_FARM
 #    mob_farm = True
 #
 #    def on_enemy_death(self):

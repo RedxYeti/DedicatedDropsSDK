@@ -33,9 +33,9 @@ DUTY_MISSIONS = [
 ]
 
 UNDERDOME_MISSIONS = [
-    "DedicatedDropsRando.Missions.M_HellBurb",
-    "DedicatedDropsRando.Missions.M_Gully",
-    "DedicatedDropsRando.Missions.M_Angelic",
+    "DedicatedDropsRando.Missions.Underdome.M_HellBurb",
+    "DedicatedDropsRando.Missions.Underdome.M_Gully",
+    "DedicatedDropsRando.Missions.Underdome.M_Angelic",
 ]
 
 CLAPTRAP_MISSIONS = [
@@ -148,9 +148,9 @@ all_missions = [
     MissionData("Upsale", "dlc1_missions.SideMissions.M_dlc1_FixJakobsVending", 1, freebie=True),
     MissionData("Here We Go Again", "dlc1_missions.SideMissions.M_dlc1_BountyHunterLogs_Mill", 1),
     MissionData("Claptrap Rescue: The Lumber Yard", "dlc1_missions.SideMissions.M_dlc1_RepairClaptrap", 1),
-    MissionData("Prove Yourself: Hell-Burbia", "DedicatedDropsRando.Missions.M_HellBurb", 1),
-    MissionData("Prove Yourself: The Gully", "DedicatedDropsRando.Missions.M_Gully", 1),
-    MissionData("Prove Yourself: Angelic Ruins", "DedicatedDropsRando.Missions.M_Angelic", 1),
+    MissionData("Prove Yourself: Hell-Burbia", "DedicatedDropsRando.Missions.Underdome.M_HellBurb", 1),
+    MissionData("Prove Yourself: The Gully", "DedicatedDropsRando.Missions.Underdome.M_Gully", 1),
+    MissionData("Prove Yourself: Angelic Ruins", "DedicatedDropsRando.Missions.Underdome.M_Angelic", 1),
     MissionData("Big Crimson Brother is Watching", "dlc3_SideMissions.SideMissions.M_dlc3_Drones", 1),
     MissionData("Core Collection", "dlc3_SideMissions.SideMissions.M_dlc3_PowerCores", 1, True),
     MissionData("Purple Juice!", "dlc3_SideMissions.SideMissions.M_dlc3_DryWell", 1),
@@ -185,7 +185,7 @@ all_missions = [
     MissionData("A Part Of Something Larger Than Yourself", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts5", 1, True),
     MissionData("Spa Vs. Spa", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Spa_Vs_Spa", 1, freebie=True),
     MissionData("Burnin' Rubber", "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_Burn_Rubber", 1),
-    MissionData("Like Shootin' Rakk In A Barrel", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Shooting_Rakks_Barrel", 1),
+    MissionData("Like Shootin' Rakk In A Barrel", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Shooting_Rakks_Barrel", 1, freebie=True),
     MissionData("One-UpmanPipp", "DLC4_Tartarus_Stat_Missions.SideMissions.M_side_dlc4_OneUpmanPipp", 1),
     MissionData("It's A Trap... Clap", "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Repair_Trap_Clap", 1, freebie=True),
     MissionData("Finger Lickin' Bad!", "DLC4_Sanders_Gorge_Missions.MainMissions.M_dlc4_Finger_Lickin_Bad", 1),

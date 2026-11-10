@@ -4,7 +4,7 @@ all_drops:dict[str, list[str]] = {
 
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_NineToes':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_NineToes',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_NineToes',
              
             'DedicatedDropsWeapons.Pools.Repeaters.Pool_Troll',
         
@@ -23,7 +23,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Bonehead':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_BoneHead',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BoneHead',
              
             'DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior',
 
@@ -39,7 +39,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Sledge':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_Sledge',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Sledge',
             
             'DedicatedDropsWeapons.Pools.CShotgun.Pool_Striker'],
     
@@ -53,21 +53,21 @@ all_drops:dict[str, list[str]] = {
     
     'gd_banditkromboss.Vehicle.Krom_Turret_Archetype':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_Krom',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Krom',
              
             'DedicatedDropsWeapons.Pools.Revolver.Pool_Unforgiven'],
     
 
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Kobb_Jaynis':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_JaynisKobb',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_JaynisKobb',
              
             'DedicatedDropsWeapons.Pools.LMG.Pool_Bastard'],
     
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Kobb_Taylor':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_TaylorKobb',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_TaylorKobb',
 
             'DedicatedDropsWeapons.Pools.Launchers.Pool_Rhino_TheRoaster',
         
@@ -95,7 +95,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_BaronFlynt':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_BaronFlynt',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BaronFlynt',
                 
             'DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire_Boomstick',
         
@@ -104,7 +104,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.CrimsonLance.Pawn_Balance_MasterMcCloud':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_MasterMcCloud',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_MasterMcCloud',
             
             'DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon'],
     
@@ -159,7 +159,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_KingWeeWee':
         
-            ['gd_itempools.CustomPools.KingWeeWee_Shield',
+            ['DedicatedDropsRando.Shields.ItemPool.Unique.KingWeeWee_Shield',
             
             'DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy',
         
@@ -170,7 +170,7 @@ all_drops:dict[str, list[str]] = {
 
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Reaver':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_Reaver',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Reaver',
             
             'DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator_ReaversEdge',
         
@@ -197,7 +197,7 @@ all_drops:dict[str, list[str]] = {
     
     'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_OneEyeJack':
         
-            ['gd_itempools_custom.CustomWeapons.Weapons_OneEyedJack',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_OneEyedJack',
              
             'DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler'],
     
@@ -316,7 +316,7 @@ all_drops:dict[str, list[str]] = {
 
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Knoxx':
 
-            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Knox',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Knox',
             
             'DedicatedDropsWeapons.Pools.Repeaters.Pool_InvaderPistol',
     
@@ -341,7 +341,7 @@ all_drops:dict[str, list[str]] = {
     
     'dlc3_gd_balance_enemies.Prisoners.Named.Pawn_Balance_Chaz':
 
-            ['gd_itempools_custom.CustomWeapons.Weapons_BoneHead',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BoneHead',
             
             'DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior',
         
@@ -350,7 +350,7 @@ all_drops:dict[str, list[str]] = {
     
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Kyros':
             
-            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Kyros',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Kyros',
                 
             'DedicatedDropsWeapons.Pools.BoltSniper.Pool_Cyclops_KyrosPower',
         
@@ -359,7 +359,7 @@ all_drops:dict[str, list[str]] = {
     
     'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Typhon':
 
-            ['dlc3_gd_itempools.CrimsonLance.Weapons_Unique_Typhon',
+            ['DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Unique_Typhon',
                 
             'DedicatedDropsWeapons.Pools.MP.Pool_Vengeance',
         
