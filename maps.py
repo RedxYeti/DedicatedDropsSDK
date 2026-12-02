@@ -438,6 +438,19 @@ class HyperionDump(Map):
         super_badass_mission_kismet.OutputLinks[3].Links = super_badass_mission_kismet.OutputLinks[1].Links
         
 
+class TartarusStation(Map):
+    name = "DLC4_Tartarus_Station_p"        
+
+    def on_map_loaded(self):
+        if get_randomizer_value() and get_loot_rando():
+            if get_mission_status('DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Repair_Trap_Clap') == 4:
+                clappy_delete = find_object("Object", "DLC4_Tartarus_Station_p.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Interp_28")
+                clappy_delete.VariableLinks = []
+
+                clap_mission =  find_object("Object", "DLC4_Tartarus_Station_p.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_6")
+                loop = find_object("Object", "DLC4_Tartarus_Station_p.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Interp_1")
+                clap_mission.OutputLinks[3].Links.append(make_new_link(loop))
+
 class SandersGorge(Map):
     name = "DLC4_Sanders_Gorge_p"
 

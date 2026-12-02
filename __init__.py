@@ -324,6 +324,22 @@ def open_drop_chances(option):
     if os.path.exists(full_path):
         os.startfile(full_path)
 
+
+oidEchoLogs = BoolOption(
+    "Replay Echo Logs",
+    True,
+    "On",
+    "Off",
+    description="Replay Echo Logs on repeated missions."
+)
+
+@hook("WillowGame.WillowPlayerController:ServerCanPlayEchoCall", Type.PRE)
+def DD_ServerCanPlayEchoCall(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        if oidEchoLogs.value:
+            return Block, True
+
+
 oidAlwaysOnLevel = BoolOption(
     "Always On Level",
     False,
@@ -420,6 +436,7 @@ main_seed_options = NestedOption(
 seed_options = [oidRandomizer,
                 oidHintType,
                 oidDisableSideQuestXP,
+                oidEchoLogs,
                 oidSpoilerNest,
                 main_seed_options,
 ]

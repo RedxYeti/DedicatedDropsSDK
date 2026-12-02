@@ -189,6 +189,10 @@ class DedicatedDropsSeed(seed_system.Seed):
                 if not mob_farms_enabled and enemy_class.mob_farm:
                     continue
 
+                if enemy_class.underdome_cloned != "":
+                    print(f"skipping {enemy_path}")
+                    continue
+
                 RANDOMIZER_DICT[enemy_path] = "Nothing"
                 all_locations.append(enemy_path)
 
@@ -391,6 +395,9 @@ def get_randomizer_dict():
 #middle of nowhere 2nd checkout
 #reenable treasuremap for xmarks spot
 #reenable tks foot
+#add option to replay logs
+#didnt get dlc3com
+#swap claptrap missions
 
 def generate_tracker(self:seed_system.Seed) -> str:
     seeds_file = SETTINGS_DIR / "DedicatedDropsSDK"

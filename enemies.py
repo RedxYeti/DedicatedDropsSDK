@@ -96,6 +96,7 @@ class Enemy:
     drop_chance:int
     mob_farm:bool = False
     num_drops:int = 1
+    underdome_cloned:str = ""
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -113,54 +114,12 @@ class Enemy:
         load_package('DedicatedDropsGear')
         load_package('DedicatedDropsPools')
         load_package('DedicatedDropsRando')
+
         if get_randomizer_value() and get_loot_rando():
-            randomizer_dict = get_randomizer_dict()
-            dropped = False
-            for i in range(self.num_drops):
-                if randomizer_dict[self.balance_state] == "Nothing":
-                    pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
-                    pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
-                    dropped = True
-                else:
-                    if roll_for_drop(self.drop_chance):
-                        path = randomizer_dict[self.balance_state].item_path
-                        load_package(path)
-                        pool_def = find_object("ItemPoolDefinition", path)
-                        dropped = True
-                    else:
-                        vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
-                        inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
-                        item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
-                        new_pool = construct_object(vanilla_pool_def.Class, self.pawn, template_obj=vanilla_pool_def)
-                        new_inv_bal = construct_object(inv_bal.Class, self.pawn, template_obj=inv_bal)
-                        new_item_def = construct_object(item_def.Class, self.pawn, template_obj=item_def)
-                        new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
-                        new_inv_bal.InventoryDefinition = new_item_def
-                        new_item_def.ItemName = self.pawn_name
-                        new_item = randomizer_dict[self.balance_state]
-                        if oidHintType.value:
-                            hint_desc = randomizer_dict[self.balance_state].item_name
-                        else:
-                            hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
-                        new_item_def.CustomPresentations[0].Description = hint_desc
-                        new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
-
-                        pool_def = new_pool
-
-
-                if pool_def:
-                    awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
-                    spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
-                    if self.balance_state not in locational_drops.keys():
-                        spawned_item.GiveTo(self.pawn, False)
-                    else:
-                        spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
-
-            update_tracker(get_location(self.balance_state), dropped)
+            self.do_loot_rando_drop()
             return
         
         if len(self.items_to_drop):
-
             awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
             for item in self.items_to_drop:
                 item_to_drop = get_new_drop(self.balance_state, item)
@@ -170,6 +129,59 @@ class Enemy:
                     spawned_item.GiveTo(self.pawn, False)
                 else:
                     spawned_item.DropFrom(locational_drops[self.balance_state], no_vel)
+
+
+    def do_loot_rando_drop(self):
+        randomizer_dict = get_randomizer_dict()
+        
+        if self.underdome_cloned != "":
+            drop_balance_path = self.underdome_cloned
+        else:
+            drop_balance_path = self.balance_state
+
+        dropped = False
+        for i in range(self.num_drops):
+            if randomizer_dict[drop_balance_path] == "Nothing":
+                pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
+                pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
+                dropped = True
+            else:
+                if roll_for_drop(self.drop_chance):
+                    path = randomizer_dict[drop_balance_path].item_path
+                    load_package(path)
+                    pool_def = find_object("ItemPoolDefinition", path)
+                    dropped = True
+                else:
+                    vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
+                    inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
+                    item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
+                    new_pool = construct_object(vanilla_pool_def.Class, self.pawn, template_obj=vanilla_pool_def)
+                    new_inv_bal = construct_object(inv_bal.Class, self.pawn, template_obj=inv_bal)
+                    new_item_def = construct_object(item_def.Class, self.pawn, template_obj=item_def)
+                    new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
+                    new_inv_bal.InventoryDefinition = new_item_def
+                    new_item_def.ItemName = self.pawn_name
+                    new_item = randomizer_dict[drop_balance_path]
+                    if oidHintType.value:
+                        hint_desc = randomizer_dict[drop_balance_path].item_name
+                    else:
+                        hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
+                    new_item_def.CustomPresentations[0].Description = hint_desc
+                    new_item_def.CustomPresentations[1].Description = f"Drop chance: {self.drop_chance}%"
+
+                    pool_def = new_pool
+
+
+            if pool_def:
+                awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
+                spawned_item = spawn_item(pool_def, self.pawn, awesome_level)
+                if drop_balance_path not in locational_drops.keys():
+                    spawned_item.GiveTo(self.pawn, False)
+                else:
+                    spawned_item.DropFrom(locational_drops[drop_balance_path], no_vel)
+
+        update_tracker(get_location(drop_balance_path), dropped)
+        return
 
 
 class NineToes(Enemy):
@@ -1319,46 +1331,47 @@ class BadassLanceAssassin(Enemy):
     def on_enemy_death(self):
         return super().on_enemy_death()
 
-#class BadassDesperado(Enemy):
-#    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Elite_Badass'
-#    pawn_name = 'Badass Desperado'
-#    drop_chance = BADASS_MOB_FARM
-#    mob_farm = True
-#    num_drops = 2
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
+
+class BadassDesperado(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Elite_Badass'
+    pawn_name = 'Badass Desperado'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+    num_drops = 3
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
 
 
-#class BadassBruiser(Enemy):
-#    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Heavy_Badass'
-#    pawn_name = 'Badass Bruiser'
-#    drop_chance = BADASS_MOB_FARM
-#    mob_farm = True
-#    num_drops = 2
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
+class BadassBruiser(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.Bandits.Pawn_Balance_dlc3_Heavy_Badass'
+    pawn_name = 'Badass Bruiser'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+    num_drops = 3
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
 
 
-#class DFaultBandit(Enemy):
-#    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Grunt_dfault'
-#    pawn_name = 'DFault Bandit'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
-#
-#
-#class DFaultPsycho(Enemy):
-#    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Psycho_DFault'
-#    pawn_name = 'DFault Psycho'
-#    drop_chance = MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
+class DFaultBandit(Enemy):
+    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Grunt_dfault'
+    pawn_name = 'DFault Bandit'
+    drop_chance = MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+class DFaultPsycho(Enemy):
+    balance_state = 'dlc4_gd_Balance_Enemies.Bandits.Common.Pawn_Balance_Psycho_DFault'
+    pawn_name = 'DFault Psycho'
+    drop_chance = MOB_FARM
+    mob_farm = True
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
 
     
 class BadassPyroTrooper(Enemy):
@@ -1430,14 +1443,16 @@ class Drifter(Enemy):
     def on_enemy_death(self):
         return super().on_enemy_death()
 
-#class BadassDrifter(Enemy):
-#    balance_state = 'dlc3_gd_balance_enemies.Drifters.Pawn_Balance_BadassDrifter'
-#    pawn_name = 'Badass Drifter'
-#    drop_chance = BADASS_MOB_FARM
-#    mob_farm = True
-#
-#    def on_enemy_death(self):
-#        return super().on_enemy_death()
+
+class BadassDrifter(Enemy):
+    balance_state = 'dlc3_gd_balance_enemies.Drifters.Pawn_Balance_BadassDrifter'
+    pawn_name = 'Badass Drifter'
+    drop_chance = BADASS_MOB_FARM
+    mob_farm = True
+    num_drops = 4
+
+    def on_enemy_death(self):
+        return super().on_enemy_death()
 
 
 class Devastator(Enemy):
@@ -1447,4 +1462,228 @@ class Devastator(Enemy):
     mob_farm = True
 
     def on_enemy_death(self):
+        return super().on_enemy_death()
+
+
+class UnderdomeMasterMcCloud(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.CrimsonLance.dlc2_Pawn_Balance_MasterMcCloud'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.CrimsonLance.Pawn_Balance_MasterMcCloud'
+    pawn_name = "Master McCloud"
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Cannon")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_MasterMcCloud')
+
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.ECannon.Pool_MegaCannon')
+        return super().on_enemy_death()
+
+
+class UnderdomeSledge(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Sledge'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Sledge'
+    pawn_name = "Sledge"
+    drop_chance = MEDIUM
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Sledge's Shotgun")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Sledge')
+
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_Striker')
+        return super().on_enemy_death()
+    
+
+
+class UnderdomeReaver(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Reaver'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Reaver'
+    pawn_name = "Reaver"
+    drop_chance = COMMON
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Reaver's Edge")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_Reaver')
+
+        if roll_for_drop(VERY_LOW):
+            remove_item(self.pawn.InvManager, "Reaver's Edge")
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator_ReaversEdge')
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SemiSniper.Pool_Penetrator')
+        return super().on_enemy_death()
+
+
+class UnderdomeOneEyeJack(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_OneEyeJack'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_OneEyeJack'
+    pawn_name = "One-Eyed Jack"
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Madjack")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_OneEyedJack')
+
+        if roll_for_drop(MEDIUM_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Defiler')
+        return super().on_enemy_death()
+
+
+class UnderdomeNineToes(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_NineToes'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_NineToes'
+    pawn_name = "Nine Toes"
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'The Clipper')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_NineToes')
+
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Troll')
+        if roll_for_drop(VERY_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.MP.Pool_Stalker')
+        return super().on_enemy_death()
+
+
+class UnderdomeTaylorKobb(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Kobb_Taylor'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Kobb_Taylor'
+    pawn_name = "Taylor Kobb"
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'The Roaster')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_TaylorKobb')
+
+        if roll_for_drop(VERY_LOW):
+            remove_item(self.pawn.InvManager, 'The Roaster')
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Launchers.Pool_Rhino_TheRoaster')
+        if roll_for_drop(MEDIUM_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Launchers.Pool_Rhino')
+        return super().on_enemy_death()   
+
+
+class UnderdomeKingWeeWee(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_KingWeeWee'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_KingWeeWee'
+    pawn_name = "King Wee Wee"
+    drop_chance = MEDIUM
+
+    def on_enemy_death(self):
+        remove_item(self.pawn.InvManager, 'The Spy')
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, "Wee Wee's Super Booster")
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Shields.ItemPool.Unique.KingWeeWee_Shield')
+        else:
+            self.items_to_drop.append('DedicatedDropsPools.CustomPools.KingWeeWee_TheSpy')
+
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SMG.Pool_Bitch')        
+        if roll_for_drop(VERY_LOW):
+            self.items_to_drop.append('DedicatedDropsGear.Shields.Pools.Pool_Rose')
+        return super().on_enemy_death()    
+
+
+class UnderdomeHanz(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Hanz'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Hanz'
+    pawn_name = "Hanz"
+    drop_chance = MEDIUM
+
+    def on_enemy_death(self):
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Repeaters.Pool_Violator')
+        return super().on_enemy_death()
+
+
+class UnderdomeFranz(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Franz'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Franz'
+    pawn_name = "Franz"
+    drop_chance = MEDIUM
+
+    def on_enemy_death(self):
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SMG.Pool_Gasher')
+        return super().on_enemy_death()
+
+
+class UnderdomeBonehead(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Bonehead'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Bonehead'
+    pawn_name = "Bone Head"
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'Bone Shredder')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BoneHead')
+
+        if roll_for_drop(VERY_LOW):
+            remove_item(self.pawn.InvManager, 'Bone Shredder')
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SMG.Pool_BoneShredder_Savior')
+
+        if roll_for_drop(MEDIUM_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.SMG.Pool_Savior')
+        return super().on_enemy_death()    
+
+
+class UnderdomeBaronFlynt(Enemy):
+    balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_BaronFlynt'
+    underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_BaronFlynt'
+    pawn_name = "Baron Flynt"
+    drop_chance = MEDIUM
+
+    def on_enemy_death(self):
+        if get_randomizer_value():
+            remove_item(self.pawn.InvManager, 'Boom Stick')
+            if roll_for_drop(MEDIUM):
+                self.items_to_drop.append('DedicatedDropsRando.Weapons.Pools.Unique.Weapons_BaronFlynt')
+
+        if roll_for_drop(VERY_LOW):
+            remove_item(self.pawn.InvManager, 'Boom Stick')
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire_Boomstick')
+        if roll_for_drop(MEDIUM):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.CShotgun.Pool_FriendlyFire')
+        return super().on_enemy_death()
+
+
+class UnderdomePinky(Enemy):
+    balance_state = 'dlc2_gd_Balance_Creatures.Skags.dlc2_Balance_Skag_Pinky'
+    underdome_cloned = 'gd_Balance_Enemies_Creatures.Skags.Pawn_Balance_Skag_Pinky'
+    pawn_name = 'Pinky'
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if roll_for_drop(MEDIUM_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Equalizer')
+        return super().on_enemy_death()
+
+
+class UnderdomeDigit(Enemy):
+    balance_state = 'dlc2_gd_Balance_Creatures.Skags.dlc2_Balance_Skag_Digit'
+    underdome_cloned = 'gd_Balance_Enemies_Creatures.Skags.Pawn_Balance_Skag_Digit'
+    pawn_name = 'Digit'
+    drop_chance = MEDIUM_LOW
+
+    def on_enemy_death(self):
+        if roll_for_drop(MEDIUM_LOW):
+            self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Anaconda')
         return super().on_enemy_death()
