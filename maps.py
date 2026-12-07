@@ -272,6 +272,18 @@ class TheVault(Map):
         teleporter_destination.bEnabled = True if get_mission_status("Z2_Missions.Missions.M_FindTheVault") != 4 else False
 
 
+class TheLumberyard(Map):
+    name = "dlc1_mill_p"
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'dlc1_mill_Dynamic.TheWorld:PersistentLevel.WillowAIPawn_50')
+        io = find_object('WillowInteractiveObject', 'dlc1_mill_Dynamic.TheWorld:PersistentLevel.WillowInteractiveObject_228')
+        waypoint = find_object('WillowWaypoint' , 'dlc1_mill_Dynamic.TheWorld:PersistentLevel.WillowWaypoint_7')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
+
 class TheMill(Map):
     name = "dlc1_mill_boss_p"
 
@@ -313,8 +325,12 @@ class Underdome(Map):
                                    MissionDefinition=find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Angelic"),
                                    bBeginsMission=True,
                                    bEndsMission=True)
+            main_mission = make_struct("MissionDirectorData",
+                                   MissionDefinition=find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas'),
+                                   bBeginsMission=False,
+                                   bEndsMission=True)
 
-            bounty_board.MissionDirectives = [hellburb,gully,angelic]
+            bounty_board.MissionDirectives = [hellburb,gully,angelic,main_mission]
 
             load_package("DedicatedDropsRando")
             hellburb_io = find_object("InteractiveObjectDefinition", "DedicatedDropsRando.MapChangers.Underdome_MapChanger_Hellburb")
@@ -417,6 +433,18 @@ class DeepFathoms(Map):
         assassin_mission_mission.OutputLinks[3].Links = [make_new_link(assassin_mission_kismet)]
 
 
+class LockdownPalace(Map):
+    name = "dlc3_prison_p"
+
+    def on_map_loaded_post(self):
+        clappy = find_object('WillowAIPawn', 'dlc3_prison_Dynamic.TheWorld:PersistentLevel.WillowAIPawn_0')
+        io = find_object('WillowInteractiveObject', 'dlc3_prison_Dynamic.TheWorld:PersistentLevel.WillowInteractiveObject_12')
+        waypoint = find_object('WillowWaypoint' , 'dlc3_prison_Dynamic.TheWorld:PersistentLevel.WillowWaypoint_4')
+
+        io.WorldBodyAttachTo(clappy)
+        waypoint.WorldBodyAttachTo(clappy)
+
+
 class RoadsEnd(Map):
     name = "dlc3_gondola_p"
 
@@ -450,6 +478,10 @@ class TartarusStation(Map):
                 clap_mission =  find_object("Object", "DLC4_Tartarus_Station_p.TheWorld:PersistentLevel.Main_Sequence.WillowSeqEvent_MissionStatusChanged_6")
                 loop = find_object("Object", "DLC4_Tartarus_Station_p.TheWorld:PersistentLevel.Main_Sequence.SeqAct_Interp_1")
                 clap_mission.OutputLinks[3].Links.append(make_new_link(loop))
+                for index, link in enumerate(clap_mission.OutputLinks[3].Links):
+                    if link.LinkedOp.Class.Name == "SeqAct_ToggleHidden":
+                        del clap_mission.OutputLinks[3].Links[index]
+                        break
 
 class SandersGorge(Map):
     name = "DLC4_Sanders_Gorge_p"

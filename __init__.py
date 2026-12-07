@@ -9,7 +9,7 @@ from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct,notify_change
 from ui_utils import OptionBox, OptionBoxButton
 
 from .maps import Map, get_mission_status
-from .enemies import Enemy, oidALSlider, oidHintType
+from .enemies import Enemy, oidALSlider, oidHintType, do_underdome_drop
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
 from .locations import get_location
@@ -17,6 +17,7 @@ from .locations import get_location
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
 def FinalizedMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    set_xp_gain(oidBlockXPGain.value)
     map_name = args.NextMapName
     print(map_name)
     map_class = Map.registry.get(map_name)
@@ -142,10 +143,45 @@ def DD_GetMissionEligibility(obj: UObject, args: WrappedStruct, ret: Any, func: 
                 return Block, 0
 
 
+
+@hook("WillowGame.WillowPlayerController:ServerCertificateClosed", Type.PRE)
+def DD_ServerCertificateClosed(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    mission = find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas')
+    world_info = get_pc().WorldInfo
+    map_name = world_info.GetMapName()
+
+    match map_name:
+        case "dlc2_hellburb_p":
+            objective_index = 0
+
+        case "dlc2_ruins_p":
+            objective_index = 1
+
+        case "dlc2_Gully_P":
+            objective_index = 2
+
+    for PRIInfo in ENGINE.GetCurrentWorldInfo().GRI.PRIArray:
+        pc = PRIInfo.Owner
+        has_mission, _ = pc.PlayerHasMission(mission)
+        if not has_mission:
+            pc.ClientAddMission(mission)
+
+    world_info.Game.MissionTracker.UpdateObjective(mission, objective_index)
+
+
+@hook("WillowGame.WillowGFxColiseumOverlayMovie:ShowResultsScreen", Type.PRE)
+def DD_ClientColiseumNotify(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        if obj.CachedRound == 3:
+            current_map = get_pc().WorldInfo.GetMapName()
+            do_underdome_drop(current_map)
+
+
 @hook("WillowGame.MissionDefinition:GetExperienceReward", Type.PRE)
 def DD_GetExperienceReward(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any: 
     if oidDisableSideQuestXP.value and obj._path_name() in get_randomizer_dict().keys():
         return Block, 0
+
 
 
 @command("toggle_sidequest_xp")
@@ -308,7 +344,7 @@ def toggle_combat_xp(*_):
 
 
 def set_xp_gain(new_value):
-    xp_gain = 1 if new_value else 0
+    xp_gain = 0 if new_value else 1
     get_pc().ConsoleCommand(f"set ExperienceResourcePool ExpAllPointsScale {xp_gain}")
 
     try:
@@ -333,11 +369,13 @@ oidEchoLogs = BoolOption(
     description="Replay Echo Logs on repeated missions."
 )
 
-@hook("WillowGame.WillowPlayerController:ServerCanPlayEchoCall", Type.PRE)
-def DD_ServerCanPlayEchoCall(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
-    if get_randomizer_value() and get_loot_rando():
-        if oidEchoLogs.value:
-            return Block, True
+#@hook("WillowGame.WillowPlayerController:ServerCanPlayEchoCall", Type.PRE)
+#def DD_ServerCanPlayEchoCall(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+#    if get_randomizer_value() and get_loot_rando():
+#        if oidEchoLogs.value:
+#            ...
+#            #print(args.CallDef)
+#            #return Block, True
 
 
 oidAlwaysOnLevel = BoolOption(
@@ -436,7 +474,7 @@ main_seed_options = NestedOption(
 seed_options = [oidRandomizer,
                 oidHintType,
                 oidDisableSideQuestXP,
-                oidEchoLogs,
+                #oidEchoLogs,
                 oidSpoilerNest,
                 main_seed_options,
 ]
@@ -456,6 +494,14 @@ def mod_enabled():
             grades = [grade for grade in manufacturer.Grades]
             for grade in grades:
                 manufacturer.Grades.append(grade)
+
+    load_package("DedicatedDropsRando")
+    for mission in CLAPTRAP_MISSIONS:
+        mission_name = mission.split(".")[-1]
+        tracking_mission = find_object("MissionDefinition", f"DedicatedDropsRando.Missions.ClapTrap.{mission_name}")
+        tracking_mission.ObjectFlags |= 0x4000
+
+
     
 
 

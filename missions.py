@@ -52,6 +52,16 @@ CLAPTRAP_MISSIONS = [
     "dlc3_SideMissions.SideMissions.M_dlc3_ClaptrapRescue",
 ]
 
+ECHO_MISSIONS = {
+    "Z0_Missions.Missions.M_RecoverLostData_1": [
+        "Z1_Echos.TannisLogs.Z1E_TannisLogDay01",
+        "Z1_Echos.TannisLogs.Z1E_TannisLogDay09",
+        "Z1_Echos.TannisLogs.Z1E_TannisLogDay21",
+        "Z1_Echos.TannisLogs.Z1E_TannisLogDay37",
+        "Z1_Echos.TannisLogs.Z1E_TannisLogDay53",
+    ],
+}
+
 all_missions = [
     MissionData("T.K. Has More Work", "Z0_Missions.Missions.M_TKHasMoreWork", 1, freebie=True),
     MissionData("By The Seeds Of Your Pants", "Z0_Missions.Missions.M_GatherSeeds", 1),

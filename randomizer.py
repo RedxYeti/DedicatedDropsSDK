@@ -153,6 +153,11 @@ class DedicatedDropsSeed(seed_system.Seed):
                 DLC2_def.DLCMissions.append(hellburb)
                 DLC2_def.DLCMissions.append(gully)
                 DLC2_def.DLCMissions.append(angelic)
+                load_package('dlc2_missions')
+                mission = find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas')
+                mission.MissionName = "Underdome Skill Point"
+                mission.MissionSummary = "Complete 5 rounds in each coliseum for your skill point."
+                mission.ObjectFlags |= 0x4000
 
             if self.options[oidCollectathons]:
                 load_package("dlc1_Missions")
@@ -299,6 +304,9 @@ class DedicatedDropsSeed(seed_system.Seed):
 
             generate_tracker(self)
 
+
+            
+
 all_clappy = [
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_SafeHouse',
     'Z0_MissionData.MissionObjects.Zone0_ClapTrap_Cave',
@@ -308,6 +316,8 @@ all_clappy = [
     'Z1_MissionData.MissionObjects.Zone1_ClapTrap_Canyon',
     'Z1_MissionData.MissionObjects.Zone1_ClapTrap_TrashCoast',
     'Z2_MissionData.MissionObjects.Zone2_ClapTrap_Sanctuary',
+    'dlc1_missiondata.MissionObjects.dlc1_MO_ClapTrap_Mill',
+    'dlc3_SideMissionData.MissionObjects.MO_dlc3_ClapTrap_01',
 ]
 
 def fix_claptrap_io():
@@ -373,6 +383,24 @@ def fix_drop_pools():
     weewee = zero_out_drop("gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_KingWeeWee", 'gd_itempools.CustomPools.KingWeeWee_Shield')
     weewee.ObjectFlags |= 0x4000
 
+    load_package("dlc3_gd_balance_enemies")
+    CLAssassinNamed1 = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_CLAssassinNamed1", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Specter')
+    CLAssassinNamed2 = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_CLAssassinNamed2", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Specter')
+    CLAssassinNamed3 = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_CLAssassinNamed3", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Specter')
+    CLAssassinNamed4 = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_CLAssassinNamed4", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Specter')
+    CLAssassinNamed5 = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_CLAssassinNamed5", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Specter')
+    CLAssassinNamed1.ObjectFlags |= 0x4000
+    CLAssassinNamed2.ObjectFlags |= 0x4000
+    CLAssassinNamed3.ObjectFlags |= 0x4000
+    CLAssassinNamed4.ObjectFlags |= 0x4000
+    CLAssassinNamed5.ObjectFlags |= 0x4000
+
+    devastator = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_Devastator", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Ogre')
+    devastator.ObjectFlags |= 0x4000
+
+    badass_devastator = zero_out_drop("dlc3_gd_balance_enemies.CrimsonLance.Pawn_Balance_BadassDevastator", 'dlc3_gd_itempools.ClassMods.dlc3_Pool_UniqueClassMod_Marine')
+    badass_devastator.ObjectFlags |= 0x4000
+
 
 def get_randomizer_value() -> bool:
     return oidRandomizer.value
@@ -389,15 +417,14 @@ def get_new_drop(enemy_balance,dropped_item) -> str:
 def get_randomizer_dict():
     return RANDOMIZER_DICT
 
+
+
+
 #TODO
-#remove 100% drops/ wee wee/spectre
+#remove vanilla drops/ wee wee/spectre
 #s&s hints
-#middle of nowhere 2nd checkout
-#reenable treasuremap for xmarks spot
-#reenable tks foot
-#add option to replay logs
-#didnt get dlc3com
 #swap claptrap missions
+#add option to replay logs
 
 def generate_tracker(self:seed_system.Seed) -> str:
     seeds_file = SETTINGS_DIR / "DedicatedDropsSDK"

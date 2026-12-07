@@ -52,6 +52,12 @@ def spawn_item(pool_def:UObject,pawn:UObject,awesome_level:int) -> UObject:
                     )
     return new_items[0]
 
+def spawn_item_underdome(pool_def:UObject,pawn:UObject,awesome_level:int,game_stage:int) -> UObject:
+    _, new_items = item_pool_default.SpawnBalancedInventoryFromPool(
+                    pool_def, game_stage, int(awesome_level), pawn, []
+                    )
+    return new_items[0]
+
 rng = Random(time.time())
 
 def roll_for_drop(percent_chance:int) -> bool:
@@ -1687,3 +1693,64 @@ class UnderdomeDigit(Enemy):
         if roll_for_drop(MEDIUM_LOW):
             self.items_to_drop.append('DedicatedDropsWeapons.Pools.Revolver.Pool_Anaconda')
         return super().on_enemy_death()
+
+
+
+def do_underdome_drop(map_name:str):
+    randomizer_dict = get_randomizer_dict()
+
+    match map_name:
+        case "dlc2_ruins_p":
+            mission_path = "DedicatedDropsRando.Missions.Underdome.M_Angelic"
+            spawn_den = find_object("PopulationOpportunityArea", "dlc2_ruins_p.TheWorld:PersistentLevel.PopulationOpportunityArea_0")
+            item_name = "Angelic Ruins Round 3"
+
+        case "dlc2_hellburb_p":
+            mission_path = "DedicatedDropsRando.Missions.Underdome.M_HellBurb"
+            spawn_den = find_object("PopulationOpportunityArea", "dlc2_hellburb_p.TheWorld:PersistentLevel.PopulationOpportunityArea_0")
+            item_name = f"Hellburbia Round 3"
+
+        case "dlc2_Gully_P":
+            mission_path = "DedicatedDropsRando.Missions.Underdome.M_Gully"
+            spawn_den = find_object("PopulationOpportunityArea", "dlc2_Gully_P.TheWorld:PersistentLevel.PopulationOpportunityArea_0")
+            item_name = f"The Gully Round 3"
+
+    dropped = False
+    for i in range(3):
+        if randomizer_dict[mission_path] == "Nothing":
+            pool_def = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool')
+            pool_def.BalancedItems[0].InvBalanceDefinition.InventoryDefinition.bAutomaticallyPickup = False
+            dropped = True
+        else:
+            if roll_for_drop(50):
+                path = randomizer_dict[mission_path].item_path
+                load_package(path)
+                pool_def = find_object("ItemPoolDefinition", path)
+                dropped = True
+            else:
+                vanilla_pool_def = find_object("ItemPoolDefinition", 'DedicatedDropsRando.Hint.HintPool')
+                inv_bal = find_object("InventoryBalanceDefinition", 'DedicatedDropsRando.Hint.HintBalanceDef')
+                item_def = find_object("ItemDefinition", 'DedicatedDropsRando.Hint.hint_def')
+                new_pool = construct_object(vanilla_pool_def.Class, spawn_den, template_obj=vanilla_pool_def)
+                new_inv_bal = construct_object(inv_bal.Class, spawn_den, template_obj=inv_bal)
+                new_item_def = construct_object(item_def.Class, spawn_den, template_obj=item_def)
+                new_pool.BalancedItems[0].InvBalanceDefinition = new_inv_bal
+                new_inv_bal.InventoryDefinition = new_item_def
+                new_item_def.ItemName = item_name
+                new_item = randomizer_dict[mission_path]
+                if oidHintType.value:
+                    hint_desc = randomizer_dict[mission_path].item_name
+                else:
+                    hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
+                new_item_def.CustomPresentations[0].Description = hint_desc
+                new_item_def.CustomPresentations[1].Description = f"Drop chance: {50}%"
+
+                pool_def = new_pool
+
+
+        if pool_def:
+            awesome_level = int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
+            spawned_item = spawn_item_underdome(pool_def, spawn_den, awesome_level, get_pc().Pawn.GetExpLevel())
+            spawned_item.DropFrom(spawn_den.Location, no_vel)
+
+    update_tracker(get_location(mission_path), dropped)
