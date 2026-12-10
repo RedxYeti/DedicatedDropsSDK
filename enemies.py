@@ -169,7 +169,9 @@ class Enemy:
                     new_item_def.ItemName = self.pawn_name
                     new_item = randomizer_dict[drop_balance_path]
                     if oidHintType.value:
-                        hint_desc = randomizer_dict[drop_balance_path].item_name
+                        hint_desc:str = randomizer_dict[drop_balance_path].item_name
+                        if "S&S" in hint_desc:
+                            hint_desc = hint_desc.replace("S&S", "S&amp;S")
                     else:
                         hint_desc = format_hint(new_item.hint_prefix, new_item.hint_suffix)
                     new_item_def.CustomPresentations[0].Description = hint_desc
@@ -296,6 +298,7 @@ class Krom(Enemy):
     balance_state = 'gd_banditkromboss.Vehicle.Krom_Turret_Archetype'
     pawn_name = 'Krom'
     drop_chance = COMMON
+    num_drops = 3
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -345,7 +348,8 @@ class TaylorKobb(Enemy):
 class RakkHive(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.RakkHive.Pawn_Balance_RakkHive'
     pawn_name = "Rakk Hive"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, 'Leviathan')
@@ -366,6 +370,7 @@ class Hanz(Enemy):
     balance_state = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Hanz'
     pawn_name = 'Hanz'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -377,6 +382,7 @@ class Franz(Enemy):
     balance_state = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Franz'
     pawn_name = 'Franz'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -388,6 +394,7 @@ class BaronFlynt(Enemy):
     balance_state = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_BaronFlynt'
     pawn_name = 'Baron Flynt'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -406,7 +413,7 @@ class BaronFlynt(Enemy):
 class MasterMcCloud(Enemy):
     balance_state = 'gd_Balance_Enemies_Humans.CrimsonLance.Pawn_Balance_MasterMcCloud'
     pawn_name = 'Master McCloud'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -423,7 +430,7 @@ set_destroyer:bool = False
 class Destroyer(Enemy):
     balance_state = 'gd_VaultBoss_Main.population.Pawn_Balance_VaultBoss_Main'
     pawn_name = 'Destroyer'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM_LOW):
@@ -528,6 +535,7 @@ class Skagzilla(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.Skags.Pawn_Balance_Alpha_Skagzilla'
     pawn_name = 'Skagzilla'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "Whitting's Elephant Gun")
@@ -678,7 +686,7 @@ class Helob(Enemy):
 class Widowmaker(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.Spiderants.Pawn_Balance_Spiderant_Widowmaker'
     pawn_name = 'Widowmaker'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM_LOW):
@@ -728,7 +736,7 @@ class KingAracobb(Enemy):
 class QueenTarantella(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.Spiderants.Pawn_Balance_Spiderant_QueenTarantella'
     pawn_name = 'Queen Tarantella'
-    drop_chance = MEDIUM
+    drop_chance = COMMON
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, "Patton")
@@ -853,7 +861,7 @@ class JackieOCallahan(Enemy):
 class FrankenBill(Enemy):
     balance_state = 'dlc1_gd_balance_enemies.Franken.Pawn_Balance_FrankenBill'
     pawn_name = 'Franken Bill'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -953,7 +961,7 @@ class Minerva(Enemy):
 class Chaz(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.Prisoners.Named.Pawn_Balance_Chaz'
     pawn_name = 'Chaz'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1079,7 +1087,8 @@ class Helicon(Enemy):
 class SteeleTrap(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.SteeleTrap.Pawn_Balance_SteeleTrap'
     pawn_name = 'Steele-Trap (Scorched Snake)'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1088,7 +1097,7 @@ class SteeleTrap(Enemy):
 class SteeleTrap2(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.SteeleTrap.Pawn_Balance_SteeleTrap2'
     pawn_name = 'Steele-Trap (Wayward Pass)'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1113,6 +1122,7 @@ class KnoxxTrap(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.KnoxxTrap.Pawn_Balance_KnoxxTrap'
     pawn_name = 'Knoxx-Trap (Sanders Gorge)'
     drop_chance = MEDIUM
+    num_drops = 3
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1132,7 +1142,7 @@ class KnoxxTrap2(Enemy):
 class UndeadNedTrap(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.NedTrap.Pawn_Balance_UndeadNedTrap'
     pawn_name = 'Undead Ned-Trap'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1200,7 +1210,7 @@ class DFault(Enemy):
 class RakkTrapHive(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.RakkTrapHive.Pawn_Balance_RakkTrapHive'
     pawn_name = 'Rakk-Trap Hive'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1280,6 +1290,7 @@ class LootGoon(Enemy):
     balance_state = 'dlc1_gd_balance_enemies.Franken.Pawn_Balance_LootGoon'
     pawn_name = 'Loot Goon'
     drop_chance = MEDIUM_LOW
+    num_drops = 2
 
     def on_enemy_death(self):
         if roll_for_drop(LOW):
@@ -1475,7 +1486,7 @@ class UnderdomeMasterMcCloud(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.CrimsonLance.dlc2_Pawn_Balance_MasterMcCloud'
     underdome_cloned = 'gd_Balance_Enemies_Humans.CrimsonLance.Pawn_Balance_MasterMcCloud'
     pawn_name = "Master McCloud"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1510,7 +1521,7 @@ class UnderdomeReaver(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Reaver'
     underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Reaver'
     pawn_name = "Reaver"
-    drop_chance = COMMON
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1530,7 +1541,7 @@ class UnderdomeOneEyeJack(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_OneEyeJack'
     underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_OneEyeJack'
     pawn_name = "One-Eyed Jack"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1547,7 +1558,7 @@ class UnderdomeNineToes(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_NineToes'
     underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_NineToes'
     pawn_name = "Nine Toes"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1566,7 +1577,7 @@ class UnderdomeTaylorKobb(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Kobb_Taylor'
     underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Kobb_Taylor'
     pawn_name = "Taylor Kobb"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1634,7 +1645,7 @@ class UnderdomeBonehead(Enemy):
     balance_state = 'dlc2_gd_Balance_Enemies_Humans.Bandits.Named.dlc2_Pawn_Balance_Bonehead'
     underdome_cloned = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Bonehead'
     pawn_name = "Bone Head"
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1675,7 +1686,7 @@ class UnderdomePinky(Enemy):
     balance_state = 'dlc2_gd_Balance_Creatures.Skags.dlc2_Balance_Skag_Pinky'
     underdome_cloned = 'gd_Balance_Enemies_Creatures.Skags.Pawn_Balance_Skag_Pinky'
     pawn_name = 'Pinky'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM_LOW):
@@ -1687,7 +1698,7 @@ class UnderdomeDigit(Enemy):
     balance_state = 'dlc2_gd_Balance_Creatures.Skags.dlc2_Balance_Skag_Digit'
     underdome_cloned = 'gd_Balance_Enemies_Creatures.Skags.Pawn_Balance_Skag_Digit'
     pawn_name = 'Digit'
-    drop_chance = MEDIUM_LOW
+    drop_chance = MEDIUM
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM_LOW):

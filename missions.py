@@ -52,15 +52,7 @@ CLAPTRAP_MISSIONS = [
     "dlc3_SideMissions.SideMissions.M_dlc3_ClaptrapRescue",
 ]
 
-ECHO_MISSIONS = {
-    "Z0_Missions.Missions.M_RecoverLostData_1": [
-        "Z1_Echos.TannisLogs.Z1E_TannisLogDay01",
-        "Z1_Echos.TannisLogs.Z1E_TannisLogDay09",
-        "Z1_Echos.TannisLogs.Z1E_TannisLogDay21",
-        "Z1_Echos.TannisLogs.Z1E_TannisLogDay37",
-        "Z1_Echos.TannisLogs.Z1E_TannisLogDay53",
-    ],
-}
+
 
 all_missions = [
     MissionData("T.K. Has More Work", "Z0_Missions.Missions.M_TKHasMoreWork", 1, freebie=True),
@@ -69,7 +61,7 @@ all_missions = [
     MissionData("Why Are They Here?", "Z0_Missions.Missions.M_BanditPresence1", 1),
     MissionData("Get A Little Blood On The Tires", "Z0_Missions.Missions.M_BloodOnTheTires", 1),
     MissionData("Hidden Journal: The Arid Badlands", "Z0_Missions.Missions.M_RecoverLostData_1", 1),
-    MissionData("Shock Crystal Harvest", "Z0_Missions.Missions.M_HarvestCrystals_Electrical", 1, True),
+    MissionData("Shock Crystal Harvest", "Z0_Missions.Missions.M_HarvestCrystals_Electrical", 2, True),
     MissionData("Claptrap Rescue: The Lost Cave", "Z0_Missions.Missions.M_ClaptrapRescueLostCave", 1),
     MissionData("Get The Flock Outta Here", "Z0_Missions.Missions.M_RakkMenace", 1),
     MissionData("Braking Wind", "Z0_Missions.Missions.M_WindTurbine_Activate", 1),
@@ -86,7 +78,7 @@ all_missions = [
     MissionData("Insult To Injury", "Z0_Missions.Missions.M_TheSkulls", 1),
     MissionData("What Hit The Fan", "Z0_Missions.Missions.M_RakkDebris", 1),
     MissionData("Schemin' That Sabotage", "Z0_Missions.Missions.M_Saboteur", 1),
-    MissionData("Big Game Hunter", "I1_Missions.Missions.M_Assassinate_SkagZilla", 1),
+    MissionData("Big Game Hunter", "I1_Missions.Missions.M_Assassinate_SkagZilla", 2),
     MissionData("Fuel Feud", "I1_Missions.Missions.M_FuelSupply", 1),
     MissionData("Well There's Your Problem Right There", "I1_Missions.Missions.M_RepairGasPipes", 3),
     MissionData("Ghosts Of The Vault", "I1_Missions.Missions.M_AbandonedDig", 1),
@@ -94,18 +86,18 @@ all_missions = [
     MissionData("Death Race Pandora", "I1_Missions.Missions.M_OpeningTheRaceTrack", 1),
     MissionData("Claptrap Rescue: New Haven", "Z1_Missions.Missions.M_ClaptrapRescueNewHaven", 1, freebie=True),
     MissionData("King Tossing", "Z1_Missions.Missions.M_KingWeeWee", 1),
-    MissionData("Corrosive Crystal Harvest", "Z1_Missions.Missions.M_GreenCrystalHarvest", 1, True),
+    MissionData("Corrosive Crystal Harvest", "Z1_Missions.Missions.M_GreenCrystalHarvest", 2, True),
     MissionData("Is T.K. O.K.?", "Z0_Missions.Missions.M_MissingTools", 1, freebie=True),
     MissionData("Claptrap Rescue: Tetanus Warren", "Z1_Missions.Missions.M_ClaptrapRescueTrashCave", 1),
     MissionData("Hidden Journal: Rust Commons West", "Z1_Missions.Missions.M_RecoverLostData_2", 1),
-    MissionData("Like A Moth To Flame", "Z0_Missions.Missions.M_Mothrak", 1),
+    MissionData("Like A Moth To Flame", "Z0_Missions.Missions.M_Mothrak", 2),
     MissionData("Scooter's Used Car Parts", "Z1_Missions.Missions.M_ScootersUsedCarParts", 1),
     MissionData("Up To Our Ears", "Z1_Missions.Missions.M_TurnOnTheStank", 1),
     MissionData("Firepower: All Sales Are Final", "Z1_Missions.Missions.M_FirepowerPlans", 1),
     MissionData("Firepower: Market Correction", "Z1_Missions.Missions.M_FirepowerMunitions", 1),
     MissionData("Firepower: Plight Of The Middle Man", "Z1_Missions.Missions.M_FirepowerWeapons", 1),
     MissionData("Jack's Other Eye", "Z1_Missions.Missions.M_AssassinateJack", 1),
-    MissionData("Today's Lesson: High Explosives", "Z1_Missions.Missions.M_EarlBanditOutpostDestroyed", 1),
+    MissionData("Today's Lesson: High Explosives", "Z1_Missions.Missions.M_EarlBanditOutpostDestroyed", 2),
     MissionData("Claptrap Rescue: Scrapyard", "Z1_Missions.Missions.M_ClaptrapRescueScrapyard", 1),
     MissionData("Earl Needs Food...Badly", "Z1_Missions.Missions.M_SkrappyNeedsFood", 1),
     MissionData("Missing Persons", "Z1_Missions.Missions.M_RefugeeMissingPersons", 1, freebie=True),

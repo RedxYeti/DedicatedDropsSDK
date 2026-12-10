@@ -156,7 +156,7 @@ class DedicatedDropsSeed(seed_system.Seed):
                 load_package('dlc2_missions')
                 mission = find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas')
                 mission.MissionName = "Underdome Skill Point"
-                mission.MissionSummary = "Complete 5 rounds in each coliseum for your skill point."
+                mission.MissionSummary = "Complete 5 rounds in each coliseum for your skill point. This mission will not repeat."
                 mission.ObjectFlags |= 0x4000
 
             if self.options[oidCollectathons]:

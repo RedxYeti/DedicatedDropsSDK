@@ -13,6 +13,7 @@ from .enemies import Enemy, oidALSlider, oidHintType, do_underdome_drop
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
 from .locations import get_location
+from .echos import echos
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -193,6 +194,13 @@ def toggle_sidequest_xp(*_):
 
 
 
+
+@hook("WillowGame.MissionDefinition:GetAwesomeLevel", Type.PRE)
+def DD_GetAwesomeLevel(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando() and obj._path_name() in get_randomizer_dict().keys():
+        with prevent_hooking_direct_calls():
+            return Block, int(get_pc().Pawn.GetExpLevel() * oidALSlider.value)
+
 @hook("WillowGame.MissionTracker:GrantMissionRewards", Type.POST)
 def DD_GrantMissionRewards(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
     if get_randomizer_value() and get_loot_rando():
@@ -369,13 +377,17 @@ oidEchoLogs = BoolOption(
     description="Replay Echo Logs on repeated missions."
 )
 
-#@hook("WillowGame.WillowPlayerController:ServerCanPlayEchoCall", Type.PRE)
-#def DD_ServerCanPlayEchoCall(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
-#    if get_randomizer_value() and get_loot_rando():
-#        if oidEchoLogs.value:
-#            ...
-#            #print(args.CallDef)
-#            #return Block, True
+@hook("Engine.Actor:UsedBy", Type.PRE)
+def DD_UsedBy(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
+    if get_randomizer_value() and get_loot_rando():
+        used_obj = obj._path_name()
+        if used_obj in echos.keys():
+            echo = find_object("EchoCallDefinition", echos[used_obj])
+            call_list = obj.WorldInfo.Game.EchoTracker.EchoCallList
+            if echo in call_list:
+                call_list.remove(echo)
+
+
 
 
 oidAlwaysOnLevel = BoolOption(
