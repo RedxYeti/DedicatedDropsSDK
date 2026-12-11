@@ -21,7 +21,7 @@ oidRandomizer = BoolOption(
 
 oidLootRando = seed_system.BoolSeedOption(
     "Loot Randomizer",
-    False,
+    True,
     "On",
     "Off",
     description="Include side quests and a few extra drops."
@@ -115,194 +115,194 @@ class DedicatedDropsSeed(seed_system.Seed):
         global RANDOMIZER_DICT
         RANDOMIZER_DICT = {}
 
-        if not self.options[oidLootRando]:
-            current_drop_list = [item for drops in all_drops.values() for item in drops]
-            for enemy, drops in all_drops.items():
-                RANDOMIZER_DICT[enemy] = {}
-                for item in drops:
-                    picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
-                    RANDOMIZER_DICT[enemy][item] = picked_item
+        #if not self.options[oidLootRando]:
+        #    current_drop_list = [item for drops in all_drops.values() for item in drops]
+        #    for enemy, drops in all_drops.items():
+        #        RANDOMIZER_DICT[enemy] = {}
+        #        for item in drops:
+        #            picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
+        #            RANDOMIZER_DICT[enemy][item] = picked_item
 
-        else:
-            RANDOMIZER_DICT = {}
-            gd_globals = find_object('GlobalsDefinition', 'gd_globals.General.Globals')
-            new_rarity = make_struct('RarityLevelColor')
-            new_rarity.Color.R = 255
-            new_rarity.Color.G = 128
-            new_rarity.Color.B = 128
-            new_rarity.MinLevel = 800
-            new_rarity.MaxLevel = 800
-            new_rarity.DropLifeSpanType = 2
+        #else:
+        RANDOMIZER_DICT = {}
+        gd_globals = find_object('GlobalsDefinition', 'gd_globals.General.Globals')
+        new_rarity = make_struct('RarityLevelColor')
+        new_rarity.Color.R = 255
+        new_rarity.Color.G = 128
+        new_rarity.Color.B = 128
+        new_rarity.MinLevel = 800
+        new_rarity.MaxLevel = 800
+        new_rarity.DropLifeSpanType = 2
 
-            gd_globals.RarityLevelColors.append(new_rarity)
-            
-            current_drop_list = [item for item in all_items]
+        gd_globals.RarityLevelColors.append(new_rarity)
+        
+        current_drop_list = [item for item in all_items]
 
-            self.random.shuffle(current_drop_list)
+        self.random.shuffle(current_drop_list)
 
-            if self.options[oidUnderdome]:
-                load_package('DedicatedDropsRando')
-                hellburb = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_HellBurb")
-                gully = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Gully")
-                angelic = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Angelic")
-                hellburb.ObjectFlags |= 0x4000
-                gully.ObjectFlags |= 0x4000
-                angelic.ObjectFlags |= 0x4000
-                load_package("dlc2_packagedefinition")
-                DLC2_def = find_object("DLCPackageDefinition","dlc2_packagedefinition.DLC2_def")
-                DLC2_def.DLCMissions.append(hellburb)
-                DLC2_def.DLCMissions.append(gully)
-                DLC2_def.DLCMissions.append(angelic)
-                load_package('dlc2_missions')
-                mission = find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas')
-                mission.MissionName = "Underdome Skill Point"
-                mission.MissionSummary = "Complete 5 rounds in each coliseum for your skill point. This mission will not repeat."
-                mission.ObjectFlags |= 0x4000
+        if self.options[oidUnderdome]:
+            load_package('DedicatedDropsRando')
+            hellburb = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_HellBurb")
+            gully = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Gully")
+            angelic = find_object("MissionDefinition", "DedicatedDropsRando.Missions.Underdome.M_Angelic")
+            hellburb.ObjectFlags |= 0x4000
+            gully.ObjectFlags |= 0x4000
+            angelic.ObjectFlags |= 0x4000
+            load_package("dlc2_packagedefinition")
+            DLC2_def = find_object("DLCPackageDefinition","dlc2_packagedefinition.DLC2_def")
+            DLC2_def.DLCMissions.append(hellburb)
+            DLC2_def.DLCMissions.append(gully)
+            DLC2_def.DLCMissions.append(angelic)
+            load_package('dlc2_missions')
+            mission = find_object('MissionDefinition', 'dlc2_missions.Missions.M_ClearArenas')
+            mission.MissionName = "Underdome Skill Point"
+            mission.MissionSummary = "Complete 5 rounds in each coliseum for your skill point. This mission will not repeat."
+            mission.ObjectFlags |= 0x4000
 
-            if self.options[oidCollectathons]:
-                load_package("dlc1_Missions")
-                brains5 = find_object("MissionDefinition", "dlc1_Missions.SideMissions.M_dlc1_TKBrains5")
-                brains5.Objectives[0].ObjectiveCount = 100
-                brains5.ObjectFlags |= 0x4000
-
-
-            fix_claptrap_io()
-            fix_mission_io()
-            add_tracker_missions()
-            fix_drop_pools()
-
-            mob_farms_enabled = self.options[oidMobFarms]
-            craw_enabled = self.options[oidMobFarms]
+        if self.options[oidCollectathons]:
+            load_package("dlc1_Missions")
+            brains5 = find_object("MissionDefinition", "dlc1_Missions.SideMissions.M_dlc1_TKBrains5")
+            brains5.Objectives[0].ObjectiveCount = 100
+            brains5.ObjectFlags |= 0x4000
 
 
-            all_locations = []
-            from .enemies import Enemy
-            for enemy_path, enemy_class in Enemy.registry.items():
-                loc_to_print = f'Location("Enemy", "{enemy_path}", "{Enemy.registry[enemy_path].pawn_name}", "Base Game", '
-                found_loc = False
-                for loc in Locations:
-                    if enemy_path == loc.path:
-                        found_loc = True
-                        break
+        fix_claptrap_io()
+        fix_mission_io()
+        add_tracker_missions()
+        fix_drop_pools()
 
-                loc_to_print += f'),'
-                #print(loc_to_print)
-
-                if enemy_path == 'dlc3_gd_balance_enemies.CrabWorms.Pawn_Balance_Crawmerax' and not craw_enabled:
-                    continue
-
-                if not mob_farms_enabled and enemy_class.mob_farm:
-                    continue
-
-                if enemy_class.underdome_cloned != "":
-                    #print(f"skipping {enemy_path}")
-                    continue
-
-                RANDOMIZER_DICT[enemy_path] = "Nothing"
-                all_locations.append(enemy_path)
+        mob_farms_enabled = self.options[oidMobFarms]
+        craw_enabled = self.options[oidMobFarms]
 
 
-            slaughters_enabled = self.options[oidSlaughters]
-            underdome_enabled = self.options[oidUnderdome]
-            collectathons_enabled = self.options[oidCollectathons]
-            duty_enabled = self.options[oidDuty]
-            freebies_enabled = self.options[oidFreebies]
-
-            seed_missions = []
-            for mission in get_all_missions():
-                found_loc = False
-                for loc in Locations:
-                    if mission.mission_path == loc.path:
-                        found_loc = True
-                        break
-                loc_to_print = f'Location("Mission", "{mission.mission_path}", "{mission.mission_name}", "Base Game", '
-                    
-                loc_to_print += f'),'
-                #print(loc_to_print)
-
-                if not freebies_enabled and mission.freebie:
-                    continue
-
-                if not slaughters_enabled and mission.mission_path in CIRCLE_MISSIONS:
-                    continue
-
-                if not underdome_enabled and mission.mission_path in UNDERDOME_MISSIONS:
-                    continue
-
-                if not collectathons_enabled and mission.collectathon:
-                    continue
-
-                if not craw_enabled and mission.mission_path == "dlc3_SideMissions.SideMissions.M_dlc3_UberBoss":
-                    continue
-
-                if not duty_enabled and mission.mission_path in DUTY_MISSIONS:
-                    continue
-
-
-                RANDOMIZER_DICT[mission.mission_path] = "Nothing"
-                all_locations.append(mission.mission_path)
-                seed_missions.append(mission)
-
-            print(f"num items: {len(current_drop_list)}")
-            print(f"num locations: {len(all_locations)}")
-
-            global SEED_LOCATIONS, SEED_NUM_ITEMS
-            SEED_NUM_ITEMS = len(current_drop_list)
-            SEED_LOCATIONS = [location for location in all_locations]
-
-            self.random.shuffle(all_locations)
-
-            while len(current_drop_list):
-                if not len(all_locations):
+        all_locations = []
+        from .enemies import Enemy
+        for enemy_path, enemy_class in Enemy.registry.items():
+            loc_to_print = f'Location("Enemy", "{enemy_path}", "{Enemy.registry[enemy_path].pawn_name}", "Base Game", '
+            found_loc = False
+            for loc in Locations:
+                if enemy_path == loc.path:
+                    found_loc = True
                     break
 
-                picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
-                load_package(picked_item.item_path)
-                pool = find_object("Object", picked_item.item_path)
-                pool.ObjectFlags |= 0x4000
+            loc_to_print += f'),'
+            #print(loc_to_print)
+
+            if enemy_path == 'dlc3_gd_balance_enemies.CrabWorms.Pawn_Balance_Crawmerax' and not craw_enabled:
+                continue
+
+            if not mob_farms_enabled and enemy_class.mob_farm:
+                continue
+
+            if enemy_class.underdome_cloned != "":
+                #print(f"skipping {enemy_path}")
+                continue
+
+            RANDOMIZER_DICT[enemy_path] = "Nothing"
+            all_locations.append(enemy_path)
+
+
+        slaughters_enabled = self.options[oidSlaughters]
+        underdome_enabled = self.options[oidUnderdome]
+        collectathons_enabled = self.options[oidCollectathons]
+        duty_enabled = self.options[oidDuty]
+        freebies_enabled = self.options[oidFreebies]
+
+        seed_missions = []
+        for mission in get_all_missions():
+            found_loc = False
+            for loc in Locations:
+                if mission.mission_path == loc.path:
+                    found_loc = True
+                    break
+            loc_to_print = f'Location("Mission", "{mission.mission_path}", "{mission.mission_name}", "Base Game", '
                 
-                for item in pool.BalancedItems:
-                    item.InvBalanceDefinition.ObjectFlags |= 0x4000
+            loc_to_print += f'),'
+            #print(loc_to_print)
+
+            if not freebies_enabled and mission.freebie:
+                continue
+
+            if not slaughters_enabled and mission.mission_path in CIRCLE_MISSIONS:
+                continue
+
+            if not underdome_enabled and mission.mission_path in UNDERDOME_MISSIONS:
+                continue
+
+            if not collectathons_enabled and mission.collectathon:
+                continue
+
+            if not craw_enabled and mission.mission_path == "dlc3_SideMissions.SideMissions.M_dlc3_UberBoss":
+                continue
+
+            if not duty_enabled and mission.mission_path in DUTY_MISSIONS:
+                continue
 
 
-                picked_location = all_locations.pop(self.random.randrange(len(all_locations)))
-                RANDOMIZER_DICT[picked_location] = picked_item
-                
+            RANDOMIZER_DICT[mission.mission_path] = "Nothing"
+            all_locations.append(mission.mission_path)
+            seed_missions.append(mission)
 
-            #for mission in find_all("MissionDefinition"):
-            #    if not mission.bPlotCritical and mission._path_name() not in RANDOMIZER_DICT.keys():
-            #        print(f'MissionData("{mission.MissionName}", "{mission._path_name()}", 1),')
+        print(f"num items: {len(current_drop_list)}")
+        print(f"num locations: {len(all_locations)}")
 
-            load_package('DedicatedDropsWeapons')
-            load_package('DedicatedDropsGear')
-            load_package('DedicatedDropsPools')
-            load_package('DedicatedDropsRando')
-            dud_object = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool').BalancedItems[0].InvBalanceDefinition
-            presentation = find_object("InventoryCardPresentationDefinition", "gd_InventoryPresentations.Definitions.MissionObject")
-            for mission in seed_missions:
-                current_mission =  find_object("MissionDefinition", mission.mission_path)
-                current_mission.RewardIconPresentationDefinition = presentation
-                rewards = [None, None, None, None, None]
-                if RANDOMIZER_DICT[mission.mission_path] != "Nothing":
-                    load_package(RANDOMIZER_DICT[mission.mission_path].item_path)
-                    drop = find_object("ItemPoolDefinition", RANDOMIZER_DICT[mission.mission_path].item_path).BalancedItems
-                    #if not drop:
-                    #    print(RANDOMIZER_DICT[mission.mission_path].item_path)
-                    if len(drop) == 4:
-                        rewards[0] = None
-                        rewards[1] = drop[0].InvBalanceDefinition
-                        rewards[2] = drop[1].InvBalanceDefinition
-                        rewards[3] = drop[2].InvBalanceDefinition
-                        rewards[4] = drop[3].InvBalanceDefinition
-                    else:
-                        rewards[0] = drop[0].InvBalanceDefinition
+        global SEED_LOCATIONS, SEED_NUM_ITEMS
+        SEED_NUM_ITEMS = len(current_drop_list)
+        SEED_LOCATIONS = [location for location in all_locations]
 
-                    current_mission.ItemRewards = rewards
+        self.random.shuffle(all_locations)
+
+        while len(current_drop_list):
+            if not len(all_locations):
+                break
+
+            picked_item = current_drop_list.pop(self.random.randrange(len(current_drop_list)))
+            load_package(picked_item.item_path)
+            pool = find_object("Object", picked_item.item_path)
+            pool.ObjectFlags |= 0x4000
+            
+            for item in pool.BalancedItems:
+                item.InvBalanceDefinition.ObjectFlags |= 0x4000
+
+
+            picked_location = all_locations.pop(self.random.randrange(len(all_locations)))
+            RANDOMIZER_DICT[picked_location] = picked_item
+            
+
+        #for mission in find_all("MissionDefinition"):
+        #    if not mission.bPlotCritical and mission._path_name() not in RANDOMIZER_DICT.keys():
+        #        print(f'MissionData("{mission.MissionName}", "{mission._path_name()}", 1),')
+
+        load_package('DedicatedDropsWeapons')
+        load_package('DedicatedDropsGear')
+        load_package('DedicatedDropsPools')
+        load_package('DedicatedDropsRando')
+        dud_object = find_object('ItemPoolDefinition', 'DedicatedDropsRando.Dud.DudPool').BalancedItems[0].InvBalanceDefinition
+        presentation = find_object("InventoryCardPresentationDefinition", "gd_InventoryPresentations.Definitions.MissionObject")
+        for mission in seed_missions:
+            current_mission =  find_object("MissionDefinition", mission.mission_path)
+            current_mission.RewardIconPresentationDefinition = presentation
+            rewards = [None, None, None, None, None]
+            if RANDOMIZER_DICT[mission.mission_path] != "Nothing":
+                load_package(RANDOMIZER_DICT[mission.mission_path].item_path)
+                drop = find_object("ItemPoolDefinition", RANDOMIZER_DICT[mission.mission_path].item_path).BalancedItems
+                #if not drop:
+                #    print(RANDOMIZER_DICT[mission.mission_path].item_path)
+                if len(drop) == 4:
+                    rewards[0] = None
+                    rewards[1] = drop[0].InvBalanceDefinition
+                    rewards[2] = drop[1].InvBalanceDefinition
+                    rewards[3] = drop[2].InvBalanceDefinition
+                    rewards[4] = drop[3].InvBalanceDefinition
                 else:
-                    rewards[0] = dud_object
-                    current_mission.ItemRewards = rewards
+                    rewards[0] = drop[0].InvBalanceDefinition
 
-            generate_tracker(self)
+                current_mission.ItemRewards = rewards
+            else:
+                rewards[0] = dud_object
+                current_mission.ItemRewards = rewards
+
+        generate_tracker(self)
 
 
             
@@ -409,7 +409,7 @@ def get_current_seed():
     return DedicatedDropsSeed.current_seed
 
 def get_loot_rando():
-    return DedicatedDropsSeed.current_seed.options[oidLootRando]
+    return oidRandomizer.value
 
 def get_new_drop(enemy_balance,dropped_item) -> str:
     return RANDOMIZER_DICT[enemy_balance][dropped_item]
@@ -418,13 +418,9 @@ def get_randomizer_dict():
     return RANDOMIZER_DICT
 
 
-
-
 #TODO
 #remove vanilla drops/ wee wee/spectre
-#s&s hints
 #swap claptrap missions
-#add option to replay logs
 
 def generate_tracker(self:seed_system.Seed) -> str:
     seeds_file = SETTINGS_DIR / "DedicatedDropsSDK"

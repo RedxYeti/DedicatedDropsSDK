@@ -492,7 +492,7 @@ seed_options = [oidRandomizer,
 ]
 
 oidRandomizerNest = NestedOption(
-    "Random Mode",
+    "Loot Rando Options",
     children=seed_options,
 )
 main_options = [oidDropChances, oidALSlider, oidBlockXPGain, oidAlwaysOnLevel, oidOasis, oidRandomizerNest]
