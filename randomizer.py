@@ -543,3 +543,40 @@ def populate_hints() -> None:
 
 def populate_spoilers() -> None:
     populate_tracker(True)
+
+def seed_tracker_clicked() -> None:
+    if not DedicatedDropsSeed.current_seed:
+        return
+    os.startfile(generate_tracker(DedicatedDropsSeed.current_seed))
+
+
+
+"""
+Disable sidequest XP
+toggle_sidequest_xp command 
+
+toggle_combat_xp command
+
+T.K. Brains 5 lowered to 100 brains
+
+Underdome quest split into 3 (still get a skill point for finishing all 3)
+
+Underdome quests drop thier item after round 3 where loot normally spawns
+
+Added an "Always On Level" option which will make the game scale with you
+
+To start a loot randomizer run, go to "Loot Rando Options" at the bottom of Dedicated Drops Options
+Turn "Randomize Drops" ON
+Click "Seed Options"
+Click "New Seed"
+Choose your seed options
+Click "GENERATE SEED" and wait, the game will freeze for a second
+A pop up will show when its finished randomizing and youre set
+
+Trackers are in sdk_mods/settings/DedicatedDropsSDK
+
+Known Issues:
+Claptrap repair missions might be accepted from their original broken location
+Some claptrap repair missions give backpack sdus every time
+Some enemies with rare vanilla drops may still drop, for example the leviathan from rakk hive
+"""

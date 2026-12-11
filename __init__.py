@@ -10,7 +10,7 @@ from ui_utils import OptionBox, OptionBoxButton
 
 from .maps import Map, get_mission_status
 from .enemies import Enemy, oidALSlider, oidHintType, do_underdome_drop
-from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers
+from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers,seed_tracker_clicked
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
 from .locations import get_location
 from .echos import echo_dict
@@ -460,18 +460,30 @@ oidHintFillBox = OptionBox(
 
 oidSpoilerButton = ButtonOption(
     "Fill in Spoilers",
-    on_press=show_box
+    on_press=show_box,
+    description="Fill in all the Items Names."
 )
 
 oidHintButton = ButtonOption(
     "Fill in Hints",
-    on_press=show_box
+    on_press=show_box,
+    description="Fill in all the Items Hints."
+)
+
+def open_tracker(*_):
+    seed_tracker_clicked()
+
+
+oidTrackerOption = ButtonOption(
+    "Open Seed Tracker",
+    on_press=open_tracker,
+    description="Open the current seed's tracker."
 )
 
 
 oidSpoilerNest = NestedOption(
     "Current Tracker Options",
-    [oidHintButton, oidSpoilerButton]
+    [oidTrackerOption, oidHintButton, oidSpoilerButton]
 )
 
 main_seed_options = NestedOption(
