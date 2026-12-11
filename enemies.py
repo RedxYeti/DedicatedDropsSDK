@@ -556,6 +556,7 @@ class Mothrakk(Enemy):
     balance_state = 'gd_Balance_Enemies_Creatures.Rakk.Pawn_Balance_Rakk_Mothrakk'
     pawn_name = 'Mothrakk'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         remove_item(self.pawn.InvManager, 'The Blister')
@@ -597,6 +598,7 @@ class Reaver(Enemy):
     balance_state = 'gd_Balance_Enemies_Humans.Bandits.Named.Pawn_Balance_Reaver'
     pawn_name = 'Reaver'
     drop_chance = COMMON
+    num_drops = 2
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -899,6 +901,7 @@ class MrShank(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.Prisoners.Named.Pawn_Balance_Shank'
     pawn_name = 'Mr. Shank'
     drop_chance = COMMON
+    num_drops = 2
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -910,6 +913,7 @@ class Knoxx(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.CrimsonLance.Named.Pawn_Balance_Knoxx'
     pawn_name = 'General Knoxx'
     drop_chance = MEDIUM
+    num_drops = 2
 
     def on_enemy_death(self):
         if get_randomizer_value():
@@ -1097,7 +1101,7 @@ class SteeleTrap(Enemy):
 class SteeleTrap2(Enemy):
     balance_state = 'dlc4_gd_Balance_Enemies.SteeleTrap.Pawn_Balance_SteeleTrap2'
     pawn_name = 'Steele-Trap (Wayward Pass)'
-    drop_chance = MEDIUM
+    drop_chance = COMMON
 
     def on_enemy_death(self):
         if roll_for_drop(MEDIUM):
@@ -1323,7 +1327,8 @@ class BloatedRakkTrap(Enemy):
 class Crawmerax(Enemy):
     balance_state = 'dlc3_gd_balance_enemies.CrabWorms.Pawn_Balance_Crawmerax'
     pawn_name = 'Crawmerax'
-    drop_chance = 100
+    drop_chance = COMMON
+    num_drops = 15
 
     def on_enemy_death(self):
         return super().on_enemy_death()
