@@ -252,7 +252,7 @@ class Seed(metaclass=seed_type):
         cls.enable_seed(seed)
 
         ui.show_message(
-            "Seed Generated and Applied",
+            "Seed Generated!",
             "You will now see the seed's randomization in your game.",
         )
 

@@ -68,7 +68,7 @@ def remove_item(inv_manager:UObject,item_name:str) -> None:
     item_in_inv = inv_manager.InventoryChain
     item_name = item_name.lower()
     while item_in_inv:
-        print(f"item>> {item_in_inv.GetHumanReadableName().lower()}")
+        #print(f"item>> {item_in_inv.GetHumanReadableName().lower()}")
         if item_name in item_in_inv.GetHumanReadableName().lower():
             inv_manager.RemoveFromInventory(item_in_inv)
             break

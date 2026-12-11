@@ -85,7 +85,7 @@ oidFreebies = seed_system.BoolSeedOption(
     description="Include very simple missions that require little or no work to complete."
 )
 
-seed_options = [oidLootRando, 
+seed_options = [#oidLootRando, 
                 oidUnderdome,
                 oidCollectathons,
                 oidMobFarms,
@@ -195,7 +195,7 @@ class DedicatedDropsSeed(seed_system.Seed):
                     continue
 
                 if enemy_class.underdome_cloned != "":
-                    print(f"skipping {enemy_path}")
+                    #print(f"skipping {enemy_path}")
                     continue
 
                 RANDOMIZER_DICT[enemy_path] = "Nothing"
@@ -286,8 +286,8 @@ class DedicatedDropsSeed(seed_system.Seed):
                 if RANDOMIZER_DICT[mission.mission_path] != "Nothing":
                     load_package(RANDOMIZER_DICT[mission.mission_path].item_path)
                     drop = find_object("ItemPoolDefinition", RANDOMIZER_DICT[mission.mission_path].item_path).BalancedItems
-                    if not drop:
-                        print(RANDOMIZER_DICT[mission.mission_path].item_path)
+                    #if not drop:
+                    #    print(RANDOMIZER_DICT[mission.mission_path].item_path)
                     if len(drop) == 4:
                         rewards[0] = None
                         rewards[1] = drop[0].InvBalanceDefinition

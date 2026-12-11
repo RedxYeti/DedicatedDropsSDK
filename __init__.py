@@ -20,7 +20,7 @@ from .echos import echo_dict
 def FinalizedMapChange(obj:UObject, args:WrappedStruct, ret:Any, func:BoundFunction) -> Any:
     set_xp_gain(oidBlockXPGain.value)
     map_name = args.NextMapName
-    print(map_name)
+    #print(map_name)
     map_class = Map.registry.get(map_name)
     if map_class:
         map_class().on_map_loaded()
@@ -79,7 +79,7 @@ def AnyPawnDied(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction
     if not obj.BalanceDefinitionState or not obj.BalanceDefinitionState.BalanceDefinition:
         return
     enemy_balance = obj.BalanceDefinitionState.BalanceDefinition._path_name()
-    print(enemy_balance)
+    #print(enemy_balance)
     enemy_class = Enemy.registry.get(enemy_balance)
     if enemy_class:
         enemy_inst = enemy_class()
