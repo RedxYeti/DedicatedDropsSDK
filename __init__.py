@@ -13,7 +13,7 @@ from .enemies import Enemy, oidALSlider, oidHintType, do_underdome_drop
 from .randomizer import DedicatedDropsSeed, get_randomizer_value, oidRandomizer, get_randomizer_dict, get_loot_rando, update_tracker, populate_hints, populate_spoilers
 from .missions import get_num_drops, CLAPTRAP_MISSIONS
 from .locations import get_location
-from .echos import echos
+from .echos import echo_dict
 
 
 @hook("WillowGame.WillowGameInfo:PreCommitMapChange", Type.POST)
@@ -381,8 +381,8 @@ oidEchoLogs = BoolOption(
 def DD_UsedBy(obj: UObject, args: WrappedStruct, ret: Any, func: BoundFunction) -> Any:
     if get_randomizer_value() and get_loot_rando():
         used_obj = obj._path_name()
-        if used_obj in echos.keys():
-            echo = find_object("EchoCallDefinition", echos[used_obj])
+        if used_obj in echo_dict.keys():
+            echo = find_object("EchoCallDefinition", echo_dict[used_obj])
             call_list = obj.WorldInfo.Game.EchoTracker.EchoCallList
             if echo in call_list:
                 call_list.remove(echo)
